@@ -5,10 +5,10 @@ const path = require('path');
 const OUT = path.join(__dirname, '..', 'site', 'lab', 'thumbs');
 const BASE = 'http://127.0.0.1:8765/';
 const SHOTS = [
-  ['draft', 'lab/draft/?clean', async (p) => { await p.waitForSelector('#doc .sel'); await p.waitForTimeout(300); }, { width: 760, height: 475 }],
+  ['draft', '', async (p) => { await p.waitForSelector('#doc .sel'); await p.waitForTimeout(300); }, { width: 760, height: 475 }],
   ['manifest', 'lab/manifest/?clean', async (p) => p.waitForTimeout(5600)],
   // last: the WebGL fast-forward keeps the GPU busy for a while afterwards
-  ['physarum', '', async (p) => { await p.waitForTimeout(800); await p.evaluate(() => { window.physarum?.grow(900); window.physarum?.pause(); }); await p.waitForTimeout(600); }],
+  ['physarum', 'lab/physarum/?clean', async (p) => { await p.waitForTimeout(800); await p.evaluate(() => { window.physarum?.grow(900); window.physarum?.pause(); }); await p.waitForTimeout(600); }],
 ];
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

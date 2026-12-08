@@ -5,25 +5,51 @@
   <!-- Resolve assets from the site root, wherever this 404 is served from. -->
   <script>document.write('<base href="' + (location.hostname.endsWith('github.io') ? '/personalsite/' : '/') + '">');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Pruned · Henry Turcotte</title>
+  <title>404 · Henry Turcotte</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0b0a08">
-  <meta name="color-scheme" content="dark">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css">
-  <script type="module" src="assets/js/main.js"></script>
+  <style>
+    @font-face { font-family: "Plex Mono"; src: url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+    :root { --paper: #fbfaf6; --ink: #1c1c1a; --mute: #8b897f; --rule: #e7e4da; --caret: #2f54eb; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #151514; --ink: #e8e6df; --mute: #85837a; --rule: #2a2a27; --caret: #7c95ff; } }
+    html, body { margin: 0; background: var(--paper); color: var(--ink); }
+    body { font: 400 17.5px/1.78 "Plex Mono", ui-monospace, Menlo, monospace; -webkit-font-smoothing: antialiased; }
+    .bar { position: fixed; inset: 0 0 auto 0; display: flex; align-items: center; gap: 16px; height: 44px; padding: 0 20px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--mute); }
+    .bar .file { color: var(--ink); }
+    .bar .dot { width: 7px; height: 7px; border-radius: 50%; background: #e5484d; }
+    .bar .spacer { flex: 1; }
+    main { max-width: 68ch; margin: 0 auto; padding: 120px 24px; }
+    h1 { font: inherit; font-size: 30px; line-height: 1.3; margin: 0 0 1.4em; }
+    p { margin: 0 0 1.25em; }
+    a { color: inherit; text-underline-offset: 4px; text-decoration-color: var(--mute); }
+    a:hover { color: var(--caret); text-decoration-color: var(--caret); }
+    .caret { display: inline-block; width: 2px; height: 1.2em; margin: 0 -1px; vertical-align: -0.22em; background: var(--caret); border-radius: 1px; animation: blink 1.05s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (max-width: 600px) { body { font-size: 15.5px; } h1 { font-size: 24px; } main { padding-top: 96px; } }
+  </style>
 </head>
 <body>
-  <main class="page">
-    <header class="masthead">
-      <canvas id="dish" aria-hidden="true"></canvas>
-      <h1 data-grow><span class="line">404</span></h1>
-    </header>
-    <div class="prose">
-      <p style="--i:0"><em>This path was pruned.</em> Slime molds pull back from routes that don’t lead to food.</p>
-      <p style="--i:1"><a href="./">Back to Henry Turcotte</a></p>
-    </div>
+  <header class="bar"><span class="dot" aria-hidden="true"></span><span class="file">404.txt</span><span class="spacer"></span><span>Not found</span></header>
+  <main>
+    <h1>404</h1>
+    <p id="line">This page doesn’t exist. Maybe it’s still a draft.</p>
+    <p><a href="./">← Back to Henry Turcotte</a></p>
   </main>
+  <script>
+    // Type the one line, then leave the cursor blinking after it.
+    (() => {
+      const el = document.getElementById('line');
+      const text = el.textContent;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.insertAdjacentHTML('beforeend', '<span class="caret"></span>'); return; }
+      let i = 0;
+      el.innerHTML = '<span class="caret"></span>';
+      const step = () => {
+        el.textContent = text.slice(0, ++i);
+        el.insertAdjacentHTML('beforeend', '<span class="caret"></span>');
+        if (i < text.length) setTimeout(step, /[.,’]/.test(text[i - 1]) ? 220 : 24 + Math.random() * 30);
+      };
+      setTimeout(step, 400);
+    })();
+  </script>
 </body>
 </html>

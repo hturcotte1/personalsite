@@ -4,13 +4,9 @@ X: @htnry11
 GitHub: hturcotte1
 Contact: henrylachtur [at] gmail.com
 
-/* THANKS */
-Physarum polycephalum, for the network design.
-Jeff Jones, for the agent model (Artificial Life, 2010).
-Tero et al., for the oat flakes around Tokyo (Science, 2010).
-
 /* SITE */
-Grown, not built.
-Standards: HTML, CSS, JavaScript, WebGL2
-Fonts: Fraunces (Undercase Type), IBM Plex Mono (IBM), both SIL OFL
+The homepage types itself on every visit, typos included.
+Earlier drafts (a slime mold, a shipping label) live at /lab/.
+Standards: HTML, CSS, JavaScript
+Fonts: IBM Plex Mono (IBM), SIL OFL
 Frameworks: none. Build step: none.

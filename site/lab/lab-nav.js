@@ -6,7 +6,7 @@
 (() => {
   if (/[?&]clean\b/.test(location.search)) return;
   const variants = [
-    ['draft', 'Draft'],
+    ['physarum', 'Physarum'],
     ['manifest', 'Manifest'],
   ];
   const m = location.pathname.match(/\/lab\/([^/]+)\/?/);

@@ -1,49 +1,49 @@
-# henry turcotte — grown, not built
+# henry turcotte
 
-Personal site for Henry Turcotte. Minimal on purpose: one column of words, and one
-living thing. The name at the top is grown in real time by a GPU simulation of
-*Physarum polycephalum*, a yellow slime mold.
+Personal site for Henry Turcotte. The homepage is a plain text document that writes
+itself every time it loads, the way a real draft gets written:
 
-- The letters are food, so the mold lives in them and sends a few veins out around them.
-- The text below is salt, so the mold stays off it.
-- The cursor is a light. *Physarum* avoids light, so hovering the name pushes it away.
-  Clicking (or tapping) near the name drops an oat it will reach for.
-- Small touches: paragraphs rise in on load, links grow a yellow underline on hover, and a
-  pulsing dot marks the idea that's still incubating.
-
-Why a slime mold: it has no brain, yet it re-derived the Tokyo rail network from oat
-flakes. That puts it right on top of three of Henry's interests: minds, supply chains
-and biology.
+- The name is mistyped, the spellchecker underlines it, and it gets fixed.
+- "making" is selected and typed over with "building"; "(broad)" is slipped in afterwards.
+- "working on a secret" is selected word by word and deleted.
+- The email autocompletes, link underlines draw in once each link is typed, and new
+  letters land in fresh ink.
+- It ends on "Saving… Saved ✓". Click, press any key or hit Skip to jump to the end;
+  Replay runs it again. Visitors with reduced motion on (and search engines) get the
+  finished text straight away.
 
 ## Structure
 
 ```
 site/                      ← everything that gets deployed (no build step)
-  index.html               ← all the copy lives here
-  404.html                 ← "This path was pruned."
-  assets/js/physarum.js    ← the organism: WebGL2 agent sim (Jones, 2010) + renderer
-  assets/js/main.js        ← page ↔ organism wiring, small easter eggs
-  assets/css/style.css
-  assets/fonts/            ← Fraunces + IBM Plex Mono (SIL OFL), self-hosted
+  index.html               ← the homepage: copy, styles and the typing script in one file
+  404.html                 ← a short draft of its own
+  lab/                     ← earlier directions, kept for comparison (noindex)
+    physarum/              ← the first homepage: a slime mold grows the name (WebGL2)
+    manifest/              ← a shipping label that prints itself
+  assets/js/, assets/css/  ← used by lab/physarum
+  assets/fonts/            ← IBM Plex Mono, Fraunces, Archivo, Inter (SIL OFL), self-hosted
   assets/img/              ← social preview + touch icon (generated, see below)
-tools/render-images.cjs    ← regenerates og.jpg and apple-touch-icon.png from the live sim
+tools/render-images.cjs    ← regenerates og.jpg and apple-touch-icon.png
+tools/render-lab-thumbs.cjs← regenerates the lab index thumbnails
 .github/workflows/deploy.yml
 ```
 
-No framework, no bundler, no dependencies at runtime. Browsers without WebGL2 (or with
-reduced motion on) get a still version.
+## Edit the words
+
+Everything is in `site/index.html`. The words appear twice: once as the finished text
+(the hidden `<div class="sr-only final">`, which screen readers, search engines and
+no-JavaScript visitors get), and once as the typing script near the bottom
+(`t('…')` types, `bs(n)` backspaces, `sel(…)` selects, `p(ms)` pauses). Change both.
 
 ## Design lab
 
-`site/lab/` holds two alternative directions for the same page, each a single
-self-contained `index.html`, so they can be compared without touching the homepage.
-The index is at `/lab/`; each page has a small switcher in the corner (add `?clean`
+`site/lab/` keeps the directions that didn't become the homepage, so they can still be
+compared. The index is at `/lab/`; each page has a small switcher in the corner (add `?clean`
 to the URL to hide it). The lab pages are `noindex`.
 
-- **Draft** (`draft/`): the page types itself. The spellchecker flags a typo before it's
-  fixed, "making" is selected and typed over, "working on a secret" is selected word by
-  word and deleted, the email autocompletes, and link underlines draw in once each link
-  is typed. Ends on "Saving… Saved ✓". Click, press a key or hit Skip to jump to the end.
+- **Physarum** (`physarum/`): the first homepage. The name is grown live by a GPU
+  simulation of *Physarum polycephalum*, a slime mold; the cursor is a light it avoids.
 - **Manifest** (`manifest/`): a thermal shipping label prints, tears off and settles. The
   tracking dots fill in, the `???` on the route shuffles like a departure board (hover it),
   a stamp lands, and a scanner line sweeps the barcode, which is a real Code 128 of the
@@ -60,12 +60,7 @@ SIL Open Font License.
 python3 -m http.server 8000 --directory site
 ```
 
-Then open http://localhost:8000. ES modules need a server; opening the file directly won't work.
-
-## Edit the words
-
-All copy is in `site/index.html`, one `<p>` per paragraph. Change it freely; the
-organism re-measures the name on load and on resize.
+Then open http://localhost:8000.
 
 ## Deploy
 
