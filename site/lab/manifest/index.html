@@ -40,16 +40,33 @@
     }
     .printer::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 3px; height: 3px; border-radius: 2px; background: #000; }
     .printer i { position: absolute; right: 12px; top: 5px; width: 5px; height: 5px; border-radius: 50%; background: #3fdc6b; box-shadow: 0 0 6px #3fdc6b; }
+    .printer.busy { animation: hum .09s linear infinite; }
+    @keyframes hum { 50% { transform: translateY(.6px); } }
     .printer.busy i { animation: blink .25s steps(2) infinite; background: #ffb020; box-shadow: 0 0 6px #ffb020; }
     @keyframes blink { 50% { opacity: .2; } }
 
-    .feed { width: min(440px, calc(100vw - 32px)); margin-top: -6px; position: relative; z-index: 2; clip-path: inset(0 -60px -60px -60px); padding-bottom: 30px; }
+    .feed {
+      width: min(440px, calc(100vw - 32px)); margin-top: -6px; position: relative; z-index: 2; padding-bottom: 30px;
+      clip-path: inset(0 -60px -60px -60px);
+      filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .06)) drop-shadow(0 16px 14px rgba(40, 20, 0, .3));
+    }
     .label {
       background: var(--paper); position: relative;
-      box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 18px 34px -10px rgba(40, 20, 0, .45);
-      transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); transform-origin: 50% 0;
-      border-radius: 2px;
+      transform: perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--y, 0px)) rotate(var(--r, 0deg));
+      transform-origin: 50% 0;
+      /* torn from the roll, top and bottom */
+      --z: 6px; --zw: 10px;
+      -webkit-mask:
+        conic-gradient(from 140deg at 50% 0, #000 0 80deg, #0000 0) 0 0 / var(--zw) var(--z) repeat-x,
+        conic-gradient(from -40deg at 50% 100%, #000 0 80deg, #0000 0) 0 100% / var(--zw) var(--z) repeat-x,
+        linear-gradient(#000 0 0) 0 var(--z) / 100% calc(100% - 2 * var(--z)) no-repeat;
+      mask:
+        conic-gradient(from 140deg at 50% 0, #000 0 80deg, #0000 0) 0 0 / var(--zw) var(--z) repeat-x,
+        conic-gradient(from -40deg at 50% 100%, #000 0 80deg, #0000 0) 0 100% / var(--zw) var(--z) repeat-x,
+        linear-gradient(#000 0 0) 0 var(--z) / 100% calc(100% - 2 * var(--z)) no-repeat;
     }
+    .row.head { padding-top: 14px; }
+    .row:last-child { padding-bottom: 14px; }
     .label::before { /* thermal paper sheen */
       content: ""; position: absolute; inset: 0; pointer-events: none;
       background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .5) 50%, transparent 60%);
@@ -83,21 +100,25 @@
     .code { font: 900 clamp(26px, 8.4vw, 40px)/.86 "Archivo", sans-serif; font-stretch: 62%; letter-spacing: .01em; white-space: nowrap; }
     .code span { display: inline-block; }
     .code .q { color: transparent; -webkit-text-stroke: 1.6px var(--ink); }
+    .code .q i { font-style: normal; display: inline-block; width: .5em; text-align: center; }
+    .code .q i.flip { animation: flip .07s linear; }
+    @keyframes flip { 50% { transform: scaleY(.55); } }
     .zip { border: 3px solid var(--ink); padding: 4px 8px; font: 900 20px/1 "Archivo", sans-serif; font-stretch: 80%; text-align: center; }
     .zip small { display: block; font: 700 8px/1.2 "Plex Mono", monospace; letter-spacing: .1em; }
 
     .track .k { margin-bottom: 12px; }
-    .track li.now { padding-right: 138px; min-height: 64px; }
+    .track li:last-child { padding-right: 138px; min-height: 64px; }
     .track ol { list-style: none; margin: 0; padding: 0 0 0 0; position: relative; }
-    .track ol::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 10px; width: 2px; background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 6px); }
+    .track ol::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 10px; width: 2px; background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 6px); transform-origin: 50% 0; transform: scaleY(var(--line, 1)); transition: transform 1s cubic-bezier(.5, 0, .3, 1); }
     .track li { position: relative; padding: 0 0 9px 24px; }
     .track li:last-child { padding-bottom: 0; }
     .track li::before {
       content: ""; position: absolute; left: 0; top: 3px; width: 14px; height: 14px; border-radius: 50%;
       background: var(--paper); border: 2.5px solid var(--ink); box-sizing: border-box;
     }
-    .track li.done::before { background: var(--ink); }
-    .track li.now::before { background: var(--ink); box-shadow: 0 0 0 0 rgba(18, 18, 18, .4); animation: ping 1.6s infinite; }
+    .track li.done::before { background: var(--ink); animation: fill .35s cubic-bezier(.3, 1.7, .5, 1); }
+    .track li.now::before { background: var(--ink); box-shadow: 0 0 0 0 rgba(18, 18, 18, .4); animation: fill .35s cubic-bezier(.3, 1.7, .5, 1), ping 1.6s .4s infinite; }
+    @keyframes fill { from { transform: scale(.35); } }
     @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(18, 18, 18, 0); } 100% { box-shadow: 0 0 0 0 rgba(18, 18, 18, 0); } }
     .track .st { font: 800 10px/1 "Archivo", sans-serif; letter-spacing: .12em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
     .track .st em { font-style: normal; font-weight: 600; opacity: .7; }
@@ -113,7 +134,16 @@
     .handling a { text-decoration: none; }
 
     .bar { text-align: center; padding: 12px 14px 10px; }
-    .bar a { display: block; text-decoration: none; }
+    .bar a { display: block; text-decoration: none; position: relative; }
+    .bar a::after {
+      content: ""; position: absolute; left: 2%; right: 2%; top: 4px; height: 2px; border-radius: 2px; opacity: 0; pointer-events: none;
+      background: #ff2a1a; box-shadow: 0 0 8px 2px rgba(255, 42, 26, .55); mix-blend-mode: multiply;
+    }
+    .bar a:hover::after, .bar a:focus-visible::after { animation: laser 1.5s ease-in-out infinite; }
+    .bar a.scan::after { animation: laser 1.3s ease-in-out; }
+    @keyframes laser { 0% { top: 4px; opacity: 0; } 12% { opacity: .95; } 50% { top: 70px; } 88% { opacity: .95; } 100% { top: 4px; opacity: 0; } }
+    .bar a.beep .hr { animation: beep .5s steps(2) 2; }
+    @keyframes beep { 50% { color: #d0301e; } }
     .bar svg { display: block; width: 100%; height: 74px; }
     .bar .hr { letter-spacing: .18em; font-size: 12px; margin-top: 6px; }
 
@@ -132,14 +162,16 @@
     .stamp.hit { animation: thunk .32s cubic-bezier(.2, .9, .3, 1.2) both; }
     @keyframes thunk { 0% { transform: rotate(-4deg) scale(1.9); opacity: 0; } 60% { opacity: .9; } 100% { transform: rotate(-11deg) scale(1); opacity: .85; } }
     .label.jolt { animation: jolt .28s ease-out; }
-    @keyframes jolt { 30% { transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)) translateY(3px) scale(.995); } }
+    @keyframes jolt { 30% { transform: perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(calc(var(--y, 0px) + 3px)) rotate(var(--r, 0deg)) scale(.995); } }
 
     /* packing slip */
     .slip {
       width: min(440px, calc(100vw - 32px)); margin: 6px auto 0; background: #f3efe4; padding: 22px 22px 18px;
       box-shadow: 0 14px 30px -12px rgba(40, 20, 0, .5); transform: rotate(.6deg);
+      position: relative; z-index: 1; transition: transform .9s cubic-bezier(.2, .9, .3, 1.1), opacity .5s;
       font-size: 13px; line-height: 1.6;
     }
+    .slip.tucked { transform: translateY(-70px) rotate(-2.5deg); opacity: 0; }
     .slip h2 { font: 800 11px/1 "Archivo", sans-serif; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; display: flex; justify-content: space-between; border-bottom: 1.5px dashed var(--ink); padding-bottom: 10px; }
     .slip p { margin: 0 0 .9em; }
     .slip a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
@@ -189,7 +221,7 @@
         <div class="row route">
           <div>
             <p class="k">Route</p>
-            <div class="code sans" aria-label="Irrigant, nqb8, Zelcast, then something new"><span>IRR</span> › <span>NQB8</span> › <span>ZLC</span> › <span class="q">???</span></div>
+            <div class="code sans" aria-label="Irrigant, nqb8, Zelcast, then something new"><span>IRR</span> › <span>NQB8</span> › <span>ZLC</span> › <span class="q" id="q"><i>?</i><i>?</i><i>?</i></span></div>
           </div>
           <div class="zip" aria-hidden="true"><small>SORT</small>H-01</div>
         </div>
@@ -197,19 +229,19 @@
         <div class="row track">
           <p class="k">Tracking</p>
           <ol>
-            <li class="done">
+            <li class="done" data-step>
               <div class="st">Irrigant <em>cofounder</em></div>
               <p>Cofounded <a href="https://irrigant.xyz/" target="_blank" rel="noopener">Irrigant</a>, where we built Helios — an agentic agronomist for farmers.</p>
             </li>
-            <li class="done">
+            <li class="done" data-step>
               <div class="st">nqb8 <em>Washington DC</em></div>
               <p>Working with <a href="https://nqb8.com/" target="_blank" rel="noopener">nqb8</a>, a venture studio.</p>
             </li>
-            <li class="done">
+            <li class="done" data-step>
               <div class="st">Zelcast <em>special projects</em></div>
               <p><a href="https://zelcast.com/" target="_blank" rel="noopener">Zelcast</a> is a talent firm building relationships with the engineers who are hardest to reach. Currently <a class="hiring" href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144" target="_blank" rel="noopener">hiring</a></p>
             </li>
-            <li class="now">
+            <li class="now" data-step>
               <div class="st">A new idea <em>ETA: soon</em></div>
               <p>Being poked at. Hopefully more on that soon!</p>
             </li>
@@ -235,7 +267,7 @@
         </div>
 
         <div class="row bar">
-          <a href="mailto:henrylachtur@gmail.com" aria-label="Email henrylachtur@gmail.com">
+          <a href="mailto:henrylachtur@gmail.com" aria-label="Email henrylachtur@gmail.com" id="scan">
             <svg id="barcode" preserveAspectRatio="none" aria-hidden="true"></svg>
             <div class="hr">henrylachtur@gmail.com</div>
           </a>
@@ -254,7 +286,7 @@
       </article>
     </div>
 
-    <section class="slip" aria-label="Packing slip">
+    <section class="slip" id="slip" aria-label="Packing slip">
       <h2><span>Packing slip</span><span>No. 0001</span></h2>
       <p>I like building things. My current (broad) interests include human and machine consciousness, America’s supply chain, biotechnology, and many more.</p>
       <p>I am a cofounder of <a href="https://irrigant.xyz/" target="_blank" rel="noopener">Irrigant</a>, where we built Helios — an agentic agronomist for farmers.</p>
@@ -292,14 +324,76 @@
       if (tz && tz.includes('/')) document.getElementById('where').textContent = tz.split('/').pop().replace(/_/g, ' ') + ', Earth';
     } catch (e) {}
 
-    /* ── print it, then stamp it ── */
+    /* ── print it, tear it, track it, stamp it ── */
     const label = document.getElementById('label'), printer = document.getElementById('printer'), stamp = document.getElementById('stamp');
+    const track = document.querySelector('.track ol'), steps = [...document.querySelectorAll('[data-step]')];
+    const q = [...document.querySelectorAll('#q i')], scan = document.getElementById('scan'), slip = document.getElementById('slip');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function stampIt() {
-      stamp.hidden = false; stamp.classList.add('hit');
-      label.classList.add('jolt');
-    }
+    const later = (ms, fn) => setTimeout(fn, ms);
     if (reduce) { stamp.hidden = false; return; }
+
+    // Everything after the print starts blank and fills in.
+    const states = steps.map(li => li.className);
+    steps.forEach(li => { li.className = ''; });
+    track.style.setProperty('--line', '0');
+
+    // The ??? flips through letters like a departure board, then lands back on ???.
+    const GLYPHS = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+    let shuffling = false;
+    function shuffle() {
+      if (shuffling) return;
+      shuffling = true;
+      q.forEach((el, i) => {
+        const flips = 7 + i * 3 + Math.floor(Math.random() * 3);
+        for (let f = 0; f <= flips; f++) later(f * 70, () => {
+          el.textContent = f === flips ? '?' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+          el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+          if (i === q.length - 1 && f === flips) shuffling = false;
+        });
+      });
+    }
+    document.querySelector('.route').addEventListener('pointerenter', shuffle);
+
+    function afterPrint() {
+      later(650, () => track.style.setProperty('--line', '1'));
+      steps.forEach((li, i) => later(700 + i * 260, () => { li.className = states[i]; }));
+      later(950, shuffle);
+      later(700 + steps.length * 260 + 450, () => { stamp.hidden = false; stamp.classList.add('hit'); label.classList.add('jolt'); });
+      later(3300, () => {
+        scan.classList.add('scan');
+        later(1300, () => { scan.classList.remove('scan'); scan.classList.add('beep'); later(1100, () => scan.classList.remove('beep')); });
+      });
+      // every so often, the ??? has another think
+      setInterval(() => { if (!document.hidden) shuffle(); }, 7000 + Math.random() * 3000);
+      later(900, sway);
+    }
+
+    // The label hangs from the printer and leans, very slightly, toward the cursor.
+    function sway() {
+      if (!matchMedia('(pointer: fine)').matches) return;
+      let raf = 0, px = 0, py = 0;
+      label.style.transition = 'transform .7s cubic-bezier(.2, .8, .2, 1)';
+      addEventListener('pointermove', (e) => {
+        px = e.clientX; py = e.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const r = label.getBoundingClientRect();
+          const nx = Math.max(-1, Math.min(1, (px - (r.left + r.width / 2)) / (r.width * 1.2)));
+          const ny = Math.max(-1, Math.min(1, (py - (r.top + Math.min(r.height, innerHeight) / 2)) / innerHeight));
+          label.style.setProperty('--ry', `${(nx * 4).toFixed(2)}deg`);
+          label.style.setProperty('--rx', `${(-ny * 2.5).toFixed(2)}deg`);
+        });
+      });
+      document.addEventListener('pointerleave', () => { label.style.setProperty('--ry', '0deg'); label.style.setProperty('--rx', '0deg'); });
+    }
+
+    // The packing slip slides out from under the label when it comes into view.
+    slip.classList.add('tucked');
+    new IntersectionObserver((es, io) => {
+      if (es[0].isIntersecting) { slip.classList.remove('tucked'); io.disconnect(); }
+    }, { rootMargin: '0px 0px -12% 0px' }).observe(slip);
+
     const h = label.offsetHeight;
     const ms = 2300;
     const t0 = performance.now() + 250;
@@ -308,17 +402,19 @@
     const tick = (now) => {
       const k = Math.min(1, Math.max(0, (now - t0) / ms));
       // thermal printers feed in little steps
-      const steps = Math.floor(k * 90) / 90;
-      const e = steps < 1 ? steps : 1;
+      const e = Math.floor(k * 90) / 90;
       label.style.setProperty('--y', `${-h * (1 - e)}px`);
-      if (k < 1) requestAnimationFrame(tick);
-      else {
-        printer.classList.remove('busy');
-        // the label tears off and settles
-        label.style.transition = 'transform .5s cubic-bezier(.3,1.4,.5,1)';
+      if (k < 1) return requestAnimationFrame(tick);
+      printer.classList.remove('busy');
+      // a tug as it tears off, then it settles
+      label.style.transition = 'transform .16s ease-in';
+      label.style.setProperty('--y', '6px');
+      later(170, () => {
+        label.style.transition = 'transform .6s cubic-bezier(.3, 1.4, .5, 1)';
+        label.style.setProperty('--y', '0px');
         label.style.setProperty('--r', '-1.2deg');
-        setTimeout(stampIt, 650);
-      }
+      });
+      afterPrint();
     };
     requestAnimationFrame(tick);
   })();

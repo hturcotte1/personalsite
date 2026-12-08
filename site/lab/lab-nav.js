@@ -7,11 +7,7 @@
   if (/[?&]clean\b/.test(location.search)) return;
   const variants = [
     ['draft', 'Draft'],
-    ['helios', 'Helios'],
-    ['transcription', 'Transcription'],
     ['manifest', 'Manifest'],
-    ['marginalia', 'Marginalia'],
-    ['billboard', 'Billboard'],
   ];
   const m = location.pathname.match(/\/lab\/([^/]+)\/?/);
   const i = m ? variants.findIndex(([slug]) => slug === m[1]) : -1;
