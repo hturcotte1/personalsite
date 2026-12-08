@@ -409,6 +409,7 @@
 
     function wrapUp() {
       settle();
+      window.stat?.('ui/watched-to-end', 'Watched the page type itself to the end');
       setStatus('saving');
       skipBtn.hidden = true;
       timer = setTimeout(() => { setStatus('saved'); replayBtn.hidden = false; }, 750);
@@ -441,16 +442,18 @@
     const skip = (e) => {
       if (done) return;
       if (e && e.target && e.target.closest && e.target.closest('a, button')) return;
+      window.stat?.('ui/skip', 'Skipped the typing');
       finish();
     };
     document.getElementById('page').addEventListener('click', skip);
     addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Tab') skip(e); });
-    replayBtn.addEventListener('click', (e) => { e.stopPropagation(); start(); });
-    skipBtn.addEventListener('click', (e) => { e.stopPropagation(); finish(); });
+    replayBtn.addEventListener('click', (e) => { e.stopPropagation(); window.stat?.('ui/replay', 'Replayed the typing'); start(); });
+    skipBtn.addEventListener('click', (e) => { e.stopPropagation(); window.stat?.('ui/skip', 'Skipped the typing'); finish(); });
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
     else start();
   })();
   </script>
+  <script src="assets/js/stats.js" defer></script>
 </body>
 </html>

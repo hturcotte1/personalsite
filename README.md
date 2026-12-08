@@ -21,7 +21,8 @@ site/                      ← everything that gets deployed (no build step)
   lab/                     ← earlier directions, kept for comparison (noindex)
     physarum/              ← the first homepage: a slime mold grows the name (WebGL2)
     manifest/              ← a shipping label that prints itself
-  assets/js/, assets/css/  ← used by lab/physarum
+  assets/js/stats.js       ← visit and click counting (GoatCounter), on every page
+  assets/js/, assets/css/  ← the rest is used by lab/physarum
   assets/fonts/            ← IBM Plex Mono, Fraunces, Archivo, Inter (SIL OFL), self-hosted
   assets/img/              ← social preview + touch icon (generated, see below)
 tools/render-images.cjs    ← regenerates og.jpg and apple-touch-icon.png
@@ -68,6 +69,34 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which publishes `site/` t
 `gh-pages` branch. GitHub Pages serves that branch at
 https://hturcotte1.github.io/personalsite/.
 
+## Analytics
+
+Visits and clicks are counted by [GoatCounter](https://www.goatcounter.com/), a small
+analytics service with no cookies, through `site/assets/js/stats.js`. See them at
+**https://henryturcotte.goatcounter.com**.
+
+GoatCounter shows visits per page, where visitors came from (referring site), and their
+country, browser, device and screen size. It doesn't record who someone is, and nothing
+can identify a visitor by name.
+
+- **Personal links.** Add `?r=` and a name to the address, e.g.
+  `https://hturcotte1.github.io/personalsite/?r=sarah`. When that link is opened, the
+  visit's referrer reads `sarah (personal link)` and an event `link/sarah` is recorded.
+  The `?r=` part is removed from the address bar as the page loads, so it isn't passed on
+  when the link is shared again. Give each person or place their own name: `?r=yc-app`,
+  `?r=twitter-bio`.
+- **Events** (under *Events* in the dashboard):
+  - `click/<link text>` for each link clicked, e.g. `click/hiring`, `click/news`,
+    `click/linkedin`; `click/email` for the email address.
+  - `ui/skip`, `ui/replay`, `ui/watched-to-end` for the homepage's typing.
+  - `link/<name>` for personal links, as above.
+- **Leave yourself out.** Open the site once with `#toggle-goatcounter` at the end of the
+  address, on each browser you use. Your visits stop counting there; doing it again turns
+  counting back on. Nothing is counted from `localhost` either.
+
+To count a new event from a page, call `window.stat?.('name', 'Description')`. A link can
+choose its own event name with `data-stat="name"`.
+
 ## Custom domain (once it's bought)
 
 1. Add a file named `CNAME` at the repo root containing just the domain, e.g. `henryturcotte.com`.
@@ -79,6 +108,9 @@ https://hturcotte1.github.io/personalsite/.
    - `www`: `CNAME` → `hturcotte1.github.io`
 3. In the repo's **Settings → Pages**, confirm the custom domain and tick **Enforce HTTPS**.
 4. Update the absolute `og:image` / `twitter:image` URLs in `site/index.html` to the new domain.
+
+Analytics needs no change: page paths are recorded without the `/personalsite` prefix, so
+stats from before and after the move line up.
 
 ## Regenerate the preview images
 
