@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Henry Turcotte</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Henry Turcotte likes building things.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Plex Mono"; src: url("../../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+    :root {
+      --paper: #fbfaf6; --ink: #1c1c1a; --mute: #8b897f; --rule: #e7e4da; --caret: #2f54eb;
+      --select: rgba(47, 84, 235, .16);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #151514; --ink: #e8e6df; --mute: #85837a; --rule: #2a2a27; --caret: #7c95ff; --select: rgba(124, 149, 255, .22); }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--paper); color: var(--ink); }
+    body { font: 400 17.5px/1.78 "Plex Mono", ui-monospace, Menlo, monospace; -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--select); }
+
+    .bar {
+      position: fixed; inset: 0 0 auto 0; z-index: 5;
+      display: flex; align-items: center; gap: 16px;
+      height: 44px; padding: 0 20px;
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--rule);
+      font-size: 12px; color: var(--mute); letter-spacing: .01em;
+    }
+    .bar .file { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mute); flex: none; transition: background .3s; }
+    .bar.typing .dot { background: var(--caret); }
+    .bar.saved .dot { background: #3aa35b; }
+    .bar .spacer { flex: 1; }
+    .bar button {
+      font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule);
+      border-radius: 6px; padding: 4px 10px; cursor: pointer;
+    }
+    .bar button:hover { border-color: var(--mute); }
+
+    main { max-width: 68ch; margin: 0 auto; padding: 120px 24px 160px; min-height: 100svh; cursor: text; }
+    #doc h1 { font: inherit; font-size: 30px; line-height: 1.3; margin: 0 0 1.4em; letter-spacing: -.01em; min-height: 1.3em; }
+    #doc p { margin: 0 0 1.25em; min-height: 1.78em; }
+    #doc a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--mute); transition: color .2s, text-decoration-color .2s; }
+    #doc a:hover, #doc a:focus-visible { color: var(--caret); text-decoration-color: var(--caret); }
+    .caret {
+      display: inline-block; width: 2px; height: 1.2em; margin: 0 -1px; vertical-align: -0.22em;
+      background: var(--caret); border-radius: 1px;
+    }
+    .idle .caret { animation: blink 1.05s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .hint { position: fixed; right: 20px; bottom: 18px; font-size: 12px; color: var(--mute); transition: opacity .4s; }
+    .done .hint { opacity: 0; pointer-events: none; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 600px) {
+      body { font-size: 15.5px; }
+      #doc h1 { font-size: 24px; }
+      main { padding-top: 96px; }
+      .bar .count { display: none; }
+      .hint { left: 0; right: 0; text-align: center; bottom: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar" id="bar">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="file" id="file">Untitled</span>
+    <span class="spacer"></span>
+    <span class="count" id="count">0 words</span>
+    <span class="status" id="status">New document</span>
+    <button type="button" id="replay" hidden>Replay</button>
+  </header>
+
+  <main id="page">
+    <article id="doc" aria-hidden="true"></article>
+    <!-- The finished text, for screen readers and search engines. -->
+    <div class="sr-only">
+      <h1>Henry Turcotte</h1>
+      <p>I like building things. My current (broad) interests include human and machine consciousness, America’s supply chain, biotechnology, and many more.</p>
+      <p>I am a cofounder of <a href="https://irrigant.xyz/">Irrigant</a>, where we built Helios — an agentic agronomist for farmers.</p>
+      <p>I am also working with <a href="https://nqb8.com/">nqb8</a>, a venture studio in Washington DC. I run special projects at <a href="https://zelcast.com/">Zelcast</a>, a talent firm building relationships with the engineers who are hardest to reach. We partner with the most ambitious venture-backed startups, and are currently <a href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144">hiring</a>!</p>
+      <p>I am also poking at a new idea, so hopefully more on that soon!</p>
+      <p>I write about philosophy and AI on <a href="https://x.com/htnry11">X</a> and aim to read something new every day. Find me on <a href="https://www.linkedin.com/in/henryturcotte/">LinkedIn</a>, <a href="https://github.com/hturcotte1">GitHub</a>, or email @ <a href="mailto:henrylachtur@gmail.com">henrylachtur@gmail.com</a>.</p>
+    </div>
+  </main>
+  <p class="hint" id="hint" aria-hidden="true">Click or press any key to skip</p>
+
+  <script>
+  (() => {
+    const HIRING = 'https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&keywords=jobs&origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&originToLandingJobPostings=4497811504&f_C=112338144';
+
+    /* ── the script: what gets typed, deleted, reconsidered ── */
+    const S = [];
+    const t = (s, href = null) => S.push({ op: 'type', s, href });
+    const bs = (n) => S.push({ op: 'back', n });
+    const mv = (n) => S.push({ op: 'move', n });
+    const p = (ms) => S.push({ op: 'pause', ms });
+    const nl = () => t('\n');
+
+    p(700);
+    t('Henry Turcote'); p(420); bs(1); t('te'); p(500);
+    nl();
+    t('I like making things.'); p(900); bs(14); p(250); t('building things.'); p(450);
+    t(' My current interests include'); p(650);
+    mv(-' interests include'.length); p(250); t(' (broad)'); p(300); mv(' interests include'.length); p(150);
+    t(' human and machine consciousness, America’s supply chain, biotechnology, and many more.'); p(600);
+    nl();
+    t('I am a cofounder of '); t('Irrigant', 'https://irrigant.xyz/'); t(', where we built Helios — an agentic agronomist for farmers.'); p(550);
+    nl();
+    t('I am also working with '); t('nqb8', 'https://nqb8.com/'); t(', a venture studio in Washington DC. '); p(300);
+    t('I run special projects at '); t('Zelcast', 'https://zelcast.com/');
+    t(', a talent firm building relationships with the engineers who are hardest ot'); p(260); bs(2); t('to reach. ');
+    t('We partner with the most ambitious venture-backed startups, and are currently '); t('hiring', HIRING); t('!'); p(600);
+    nl();
+    t('I am also working on a secret'); p(1100); bs('working on a secret'.length); p(300);
+    t('poking at a new idea, so hopefully more on that soon!'); p(650);
+    nl();
+    t('I write about philosophy and AI on '); t('X', 'https://x.com/htnry11');
+    t(' and aim to read something new every day. Find me on '); t('LinkedIn', 'https://www.linkedin.com/in/henryturcotte/');
+    t(', '); t('GitHub', 'https://github.com/hturcotte1'); t(', or email @ ');
+    t('henrylachtur@gmail.com', 'mailto:henrylachtur@gmail.com'); t('.');
+
+    /* ── the document ── */
+    const doc = document.getElementById('doc');
+    const bar = document.getElementById('bar');
+    const fileEl = document.getElementById('file');
+    const countEl = document.getElementById('count');
+    const statusEl = document.getElementById('status');
+    const replayBtn = document.getElementById('replay');
+    let buf = [];          // [{c, href}]
+    let cur = 0;           // caret index
+    let step = 0;          // index into S
+    let charIdx = 0;       // progress within a 'type' op
+    let timer = null;
+    let done = false;
+
+    const esc = (c) => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c;
+
+    function render() {
+      let html = '';
+      let para = 0;
+      let open = false;      // inside a paragraph tag
+      let link = null;       // current href
+      const openPara = () => { html += para === 0 ? '<h1>' : '<p>'; open = true; };
+      const closeLink = () => { if (link) { html += '</a>'; link = null; } };
+      const closePara = () => { closeLink(); html += para === 0 ? '</h1>' : '</p>'; open = false; para++; };
+      openPara();
+      for (let i = 0; i <= buf.length; i++) {
+        if (i === cur && !done) { closeLink(); html += '<span class="caret"></span>'; }
+        if (i === buf.length) break;
+        const ch = buf[i];
+        if (ch.c === '\n') { closePara(); openPara(); continue; }
+        if (ch.href !== link) {
+          closeLink();
+          if (ch.href) { link = ch.href; html += `<a href="${link}"${/^https?:/.test(link) ? ' target="_blank" rel="noopener"' : ''}>`; }
+        }
+        html += esc(ch.c);
+      }
+      if (open) closePara();
+      doc.innerHTML = html;
+
+      const text = buf.map((x) => x.c).join('');
+      const first = text.split('\n')[0].trim();
+      fileEl.textContent = first ? `${first}.txt` : 'Untitled';
+      const words = (text.match(/\S+/g) || []).length;
+      countEl.textContent = `${words} word${words === 1 ? '' : 's'}`;
+    }
+
+    function setStatus(kind) {
+      bar.classList.toggle('typing', kind === 'typing');
+      bar.classList.toggle('saved', kind === 'saved');
+      statusEl.textContent = kind === 'typing' ? 'Editing' : kind === 'thinking' ? 'Thinking…' : kind === 'saved' ? 'Saved' : 'New document';
+      document.body.classList.toggle('idle', kind !== 'typing');
+    }
+
+    // Human-ish rhythm: quick inside words, slower at spaces, longer at punctuation.
+    // The writer settles into a flow, so the later paragraphs come faster.
+    function delayFor(c, prev) {
+      let d = 14 + Math.random() * 26;
+      if (c === ' ') d += 18 + Math.random() * 30;
+      if (/[,;—]/.test(prev)) d += 70 + Math.random() * 70;
+      if (/[.!?]/.test(prev)) d += 140 + Math.random() * 140;
+      if (Math.random() < 0.03) d += 100 + Math.random() * 140; // a little hesitation
+      const flow = Math.max(0.42, 1 - (step / S.length) * 0.85);
+      return d * flow;
+    }
+
+    function apply(op, instant) {
+      if (op.op === 'back') { const n = Math.min(op.n, cur); buf.splice(cur - n, n); cur -= n; }
+      if (op.op === 'move') cur = Math.max(0, Math.min(buf.length, cur + op.n));
+    }
+
+    function run() {
+      if (done) return;
+      const op = S[step];
+      if (!op) return finish();
+      if (op.op === 'type') {
+        const c = op.s[charIdx];
+        buf.splice(cur, 0, { c, href: op.href });
+        cur++;
+        charIdx++;
+        setStatus('typing');
+        render();
+        const prev = c;
+        if (charIdx >= op.s.length) { charIdx = 0; step++; }
+        const next = S[step];
+        const nextC = next && next.op === 'type' ? next.s[charIdx] : ' ';
+        timer = setTimeout(run, delayFor(nextC, prev));
+      } else if (op.op === 'back') {
+        // delete one character at a time, quickly
+        if (!op._left) op._left = op.n;
+        apply({ op: 'back', n: 1 });
+        op._left--;
+        setStatus('typing');
+        render();
+        if (op._left <= 0) { delete op._left; step++; }
+        timer = setTimeout(run, 28 + Math.random() * 22);
+      } else if (op.op === 'move') {
+        // walk the caret one character at a time
+        if (op._left == null) op._left = Math.abs(op.n);
+        apply({ op: 'move', n: Math.sign(op.n) });
+        op._left--;
+        render();
+        if (op._left <= 0) { delete op._left; step++; }
+        timer = setTimeout(run, 22);
+      } else if (op.op === 'pause') {
+        setStatus(op.ms >= 600 ? 'thinking' : 'typing');
+        document.body.classList.add('idle');
+        step++;
+        timer = setTimeout(run, op.ms);
+      }
+    }
+
+    function finish() {
+      clearTimeout(timer);
+      // Fast-forward whatever is left.
+      for (; step < S.length; step++) {
+        const op = S[step];
+        if (op.op === 'type') {
+          const rest = op.s.slice(charIdx);
+          for (const c of rest) { buf.splice(cur, 0, { c, href: op.href }); cur++; }
+          charIdx = 0;
+        } else if (op.op === 'back') {
+          apply({ op: 'back', n: op._left != null ? op._left : op.n });
+          delete op._left;
+        } else if (op.op === 'move') {
+          apply({ op: 'move', n: op._left != null ? Math.sign(op.n) * op._left : op.n });
+          delete op._left;
+        }
+      }
+      done = true;
+      cur = buf.length;
+      document.body.classList.add('done');
+      render();
+      setStatus('saved');
+      replayBtn.hidden = false;
+    }
+
+    function start() {
+      clearTimeout(timer);
+      buf = []; cur = 0; step = 0; charIdx = 0; done = false;
+      S.forEach((op) => { delete op._left; });
+      document.body.classList.remove('done');
+      replayBtn.hidden = true;
+      setStatus('new');
+      render();
+      timer = setTimeout(run, 300);
+    }
+
+    const skip = (e) => {
+      if (done) return;
+      if (e && e.target && e.target.closest && e.target.closest('a, button')) return;
+      finish();
+    };
+    document.getElementById('page').addEventListener('click', skip);
+    addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Tab') skip(e); });
+    replayBtn.addEventListener('click', (e) => { e.stopPropagation(); start(); });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { render(); finish(); }
+    else start();
+  })();
+  </script>
+  <script src="../lab-nav.js" defer></script>
+</body>
+</html>

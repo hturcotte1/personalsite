@@ -33,6 +33,26 @@ tools/render-images.cjs    ← regenerates og.jpg and apple-touch-icon.png from 
 No framework, no bundler, no dependencies at runtime. Browsers without WebGL2 (or with
 reduced motion on) get a still version.
 
+## Design lab
+
+`site/lab/` holds six alternative directions for the same page, each a single
+self-contained `index.html`, so they can be compared without touching the homepage.
+The index is at `/lab/`; every variant has a small switcher in the corner (add `?clean`
+to the URL to hide it). The lab pages are `noindex`.
+
+| | Variant | Idea |
+|---|---|---|
+| 01 | `draft/` | The page types itself: a typo fixed, a word reconsidered, a secret deleted. |
+| 02 | `helios/` | Sky and sun follow the visitor's local time; the name casts a real shadow. `?t=HH:MM` fixes the time. |
+| 03 | `transcription/` | Text decodes out of DNA bases; hover a word for its 2-bit sequence. |
+| 04 | `manifest/` | A thermal shipping label prints out. The barcode is a scannable Code 128 of the email. |
+| 05 | `marginalia/` | A printed page annotated by hand as you scroll. |
+| 06 | `billboard/` | Swiss poster type on Archivo's width axis, one statement per screen. |
+
+Thumbnails on the lab index come from `tools/render-lab-thumbs.cjs` (same setup as the
+preview images below). Extra fonts used by the lab (Archivo, Caveat, Instrument Serif,
+Inter, Newsreader) are self-hosted under the SIL Open Font License.
+
 ## Run it locally
 
 ```bash
@@ -80,3 +100,5 @@ Needs Playwright with Chromium.
 - Tero et al., “Rules for Biologically Inspired Adaptive Network Design,” *Science* 327, 2010.
 - Nakagaki, Yamada & Tóth, “Maze-solving by an amoeboid organism,” *Nature* 407, 2000.
 - Type: Fraunces by Undercase Type; IBM Plex Mono by IBM. Both under the SIL Open Font License.
+  The lab also uses Archivo, Caveat, Instrument Serif, Inter and Newsreader (© their
+  respective project authors; license files sit next to the fonts), all SIL OFL.

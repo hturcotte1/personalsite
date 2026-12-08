@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Henry Turcotte</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Henry Turcotte likes building things.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url("../../assets/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Instrument Serif"; font-style: italic; src: url("../../assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-display: swap; }
+    @font-face { font-family: "Inter"; src: url("../../assets/fonts/inter-latin-opsz-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-display: swap; }
+
+    :root {
+      --sky-top: #cfe0ef; --sky-low: #f4efe6; --ground: #ebe4d6; --ground-2: #e3dbcb;
+      --ink: #1d2230; --ink-2: #5b6070; --rule: rgba(29, 34, 48, .18);
+      --shadow: rgba(30, 38, 70, .3); --sun: #fff6d8; --glow: rgba(255, 228, 160, .7);
+      --stars: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--ground); color: var(--ink);
+      font: 400 17px/1.65 "Inter", system-ui, sans-serif; font-optical-sizing: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--ink); color: var(--ground); }
+
+    .scene { position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+    .sky {
+      position: absolute; inset: 0 0 calc(100% - var(--horizon)) 0;
+      background: linear-gradient(to bottom, var(--sky-top), var(--sky-low));
+    }
+    .stars { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--stars); pointer-events: none; }
+    .ground {
+      position: absolute; inset: var(--horizon) 0 0 0;
+      background: linear-gradient(to bottom, var(--ground-2), var(--ground) 40%);
+    }
+    .scene { --horizon: 60%; }
+    .horizon { position: absolute; left: 0; right: 0; top: var(--horizon); height: 1px; background: var(--rule); }
+
+    .sun {
+      position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+      background: var(--sun);
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--sun) 35%, transparent), 0 0 90px 36px var(--glow);
+      will-change: left, top;
+    }
+    .sun.moon { background: #eef1ff; box-shadow: inset -9px -3px 0 0 rgba(150, 160, 200, .45), 0 0 60px 14px rgba(190, 205, 255, .18); width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+
+    .name {
+      position: absolute; left: 0; right: 0; top: var(--horizon);
+      display: flex; justify-content: center; pointer-events: none;
+    }
+    .name h1, .name .cast {
+      font: 400 min(13vw, 190px)/1 "Instrument Serif", Georgia, serif; letter-spacing: -.015em;
+      margin: 0; white-space: nowrap; position: absolute; bottom: calc(var(--base-from-bottom, 0.22em) * -1);
+    }
+    .name h1 { color: var(--ink); z-index: 2; }
+    .name .cast {
+      color: var(--shadow); z-index: 1;
+      transform-origin: 50% calc(100% - var(--base-from-bottom, 0.22em));
+      filter: blur(var(--blur, 1px));
+      /* the far end of a shadow is softer and lighter than where it touches the ground */
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.15), #000 85%);
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.15), #000 85%);
+    }
+
+    .dial {
+      position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+      width: min(560px, calc(100% - 48px)); color: var(--ink-2);
+      font-size: 12px; letter-spacing: .02em;
+    }
+    .dial .row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; gap: 12px; }
+    .dial .time { color: var(--ink); font: 400 22px/1 "Instrument Serif", Georgia, serif; letter-spacing: 0; }
+    .dial button { font: inherit; color: var(--ink-2); background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+    .dial button:hover { color: var(--ink); border-color: var(--ink-2); }
+    .dial button[hidden] { display: none; }
+    input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; cursor: grab; }
+    input[type=range]:active { cursor: grabbing; }
+    input[type=range]::-webkit-slider-runnable-track { height: 1px; background: var(--rule); }
+    input[type=range]::-moz-range-track { height: 1px; background: var(--rule); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7.5px; border-radius: 50%; background: var(--ink); border: 3px solid var(--ground); box-shadow: 0 0 0 1px var(--ink); }
+    input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); border: 3px solid var(--ground); }
+    .ticks { display: flex; justify-content: space-between; margin-top: 4px; font-variant-numeric: tabular-nums; opacity: .8; }
+
+    main { max-width: 36rem; margin: 0 auto; padding: 72px 24px 120px; }
+    main p { margin: 0 0 1.15em; text-wrap: pretty; }
+    main a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ink-2); }
+    main a:hover { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
+    .lede { font: 400 clamp(26px, 1.2rem + 1.6vw, 36px)/1.25 "Instrument Serif", Georgia, serif; margin-bottom: .9em; }
+    .lede em { font-style: italic; }
+    .helios { white-space: nowrap; }
+    .note { margin-top: 56px; color: var(--ink-2); font-size: 13px; }
+
+    @media (max-width: 600px) {
+      .name h1, .name .cast { font-size: 15vw; }
+      .scene { --horizon: 56%; }
+      .dial { bottom: max(68px, calc(env(safe-area-inset-bottom) + 56px)); }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <section class="scene" id="scene" aria-label="Henry Turcotte, lit by the sun at your local time">
+    <div class="sky"><canvas class="stars" id="stars" aria-hidden="true"></canvas></div>
+    <div class="ground" aria-hidden="true"></div>
+    <div class="sun" id="sun" aria-hidden="true"></div>
+    <div class="horizon" aria-hidden="true"></div>
+    <div class="name">
+      <div class="cast" id="cast" aria-hidden="true">Henry Turcotte</div>
+      <h1 id="name">Henry Turcotte</h1>
+    </div>
+    <div class="dial">
+      <div class="row">
+        <span class="time" id="time">—</span>
+        <span id="caption">your local time</span>
+        <button type="button" id="now" hidden>Back to now</button>
+      </div>
+      <input type="range" id="clock" min="0" max="1439" step="1" value="720" aria-label="Time of day">
+      <div class="ticks" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    </div>
+  </section>
+
+  <main>
+    <p class="lede"><em>I like building things.</em></p>
+    <p>My current (broad) interests include human and machine consciousness, America’s supply chain, biotechnology, and many more.</p>
+    <p>I am a cofounder of <a href="https://irrigant.xyz/" target="_blank" rel="noopener">Irrigant</a>, where we built <span class="helios">Helios</span>&thinsp;—&thinsp;an agentic agronomist for farmers.</p>
+    <p>I am also working with <a href="https://nqb8.com/" target="_blank" rel="noopener">nqb8</a>, a venture studio in Washington DC. I run special projects at <a href="https://zelcast.com/" target="_blank" rel="noopener">Zelcast</a>, a talent firm building relationships with the engineers who are hardest to reach. We partner with the most ambitious venture-backed startups, and are currently <a href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144" target="_blank" rel="noopener">hiring</a>!</p>
+    <p>I am also poking at a new idea, so hopefully more on that soon!</p>
+    <p>I write about philosophy and AI on <a href="https://x.com/htnry11" target="_blank" rel="noopener">X</a> and aim to read something new every day. Find me on <a href="https://www.linkedin.com/in/henryturcotte/" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://github.com/hturcotte1" target="_blank" rel="noopener">GitHub</a>, or email @ <a href="mailto:henrylachtur@gmail.com">henrylachtur@gmail.com</a>.</p>
+    <p class="note">The light on this page follows the sun at your local time. Helios, for what it’s worth, was the Greek god of the sun.</p>
+  </main>
+
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const root = document.documentElement.style;
+    const scene = $('scene'), sun = $('sun'), cast = $('cast'), name = $('name');
+    const clock = $('clock'), timeEl = $('time'), nowBtn = $('now'), caption = $('caption');
+    const LAT = 40 * Math.PI / 180;           // a temperate latitude; close enough for a page
+    const rad = Math.PI / 180;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+    /* ── where is the sun? (simple solar geometry, local clock ≈ solar time) ── */
+    function solar(minutes, date = new Date()) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const day = Math.floor((date - start) / 864e5);
+      const decl = -23.44 * rad * Math.cos(2 * Math.PI * (day + 10) / 365);
+      const H = (minutes / 60 - 12) * 15 * rad;
+      const alt = Math.asin(Math.sin(LAT) * Math.sin(decl) + Math.cos(LAT) * Math.cos(decl) * Math.cos(H));
+      const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(LAT) - Math.tan(decl) * Math.cos(LAT)) + Math.PI; // from north
+      return { alt, az };
+    }
+
+    /* ── the sky, as a function of the sun's altitude (degrees) ── */
+    const KEYS = [
+      { a: -20, top: [7, 11, 26],   low: [18, 26, 51],   g: [12, 15, 28],   g2: [16, 20, 36],  ink: [233, 236, 245] },
+      { a: -9,  top: [16, 24, 54],  low: [52, 52, 96],   g: [20, 22, 38],   g2: [28, 30, 50],  ink: [233, 236, 245] },
+      { a: -3,  top: [52, 66, 112], low: [226, 140, 118], g: [58, 52, 66],  g2: [84, 66, 78],  ink: [240, 236, 236] },
+      { a: 2,   top: [110, 144, 194], low: [247, 186, 128], g: [214, 190, 164], g2: [200, 172, 146], ink: [29, 34, 48] },
+      { a: 10,  top: [160, 196, 232], low: [246, 222, 192], g: [232, 222, 204], g2: [222, 208, 186], ink: [29, 34, 48] },
+      { a: 30,  top: [196, 222, 242], low: [244, 239, 230], g: [235, 228, 214], g2: [227, 219, 203], ink: [29, 34, 48] },
+    ];
+    const mix = (c1, c2, t) => c1.map((v, i) => Math.round(lerp(v, c2[i], t)));
+    const rgb = (c, a = 1) => a === 1 ? `rgb(${c.join(',')})` : `rgba(${c.join(',')},${a})`;
+    function palette(altDeg) {
+      if (altDeg <= KEYS[0].a) return KEYS[0];
+      for (let i = 1; i < KEYS.length; i++) {
+        if (altDeg <= KEYS[i].a) {
+          const t = (altDeg - KEYS[i - 1].a) / (KEYS[i].a - KEYS[i - 1].a);
+          const A = KEYS[i - 1], B = KEYS[i];
+          return { top: mix(A.top, B.top, t), low: mix(A.low, B.low, t), g: mix(A.g, B.g, t), g2: mix(A.g2, B.g2, t), ink: mix(A.ink, B.ink, t) };
+        }
+      }
+      return KEYS[KEYS.length - 1];
+    }
+
+    /* ── stars, for the night ── */
+    function drawStars() {
+      const c = $('stars');
+      const r = c.getBoundingClientRect();
+      const d = Math.min(devicePixelRatio || 1, 2);
+      c.width = r.width * d; c.height = r.height * d;
+      const ctx = c.getContext('2d');
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 140; i++) {
+        const x = rnd() * c.width, y = rnd() * c.height * 0.95, s = (rnd() * 1.1 + 0.3) * d;
+        ctx.fillStyle = `rgba(235,240,255,${0.35 + rnd() * 0.6})`;
+        ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Where the baseline sits inside the text box, so the shadow hinges on it.
+    function measureBaseline() {
+      const cs = getComputedStyle(name);
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
+      const m = ctx.measureText('Henry Turcotte');
+      const size = parseFloat(cs.fontSize);
+      const asc = m.fontBoundingBoxAscent || size * 0.8, desc = m.fontBoundingBoxDescent || size * 0.2;
+      const lh = size; // line-height: 1
+      const baseFromBottom = (lh - (asc + desc)) / 2 + desc;
+      root.setProperty('--base-from-bottom', `${baseFromBottom}px`);
+    }
+
+    /* ── render a moment ── */
+    function render(minutes) {
+      const { alt, az } = solar(minutes);
+      const altDeg = alt / rad;
+      const p = palette(altDeg);
+      root.setProperty('--sky-top', rgb(p.top));
+      root.setProperty('--sky-low', rgb(p.low));
+      root.setProperty('--ground', rgb(p.g));
+      root.setProperty('--ground-2', rgb(p.g2));
+      root.setProperty('--ink', rgb(p.ink));
+      const dark = altDeg < -3;
+      root.setProperty('--ink-2', dark ? 'rgba(233,236,245,.62)' : 'rgba(29,34,48,.6)');
+      root.setProperty('--rule', dark ? 'rgba(233,236,245,.22)' : 'rgba(29,34,48,.18)');
+      root.setProperty('--stars', String(clamp((-altDeg - 4) / 10, 0, 1)));
+
+      // The sun (or the moon) in the southern sky, which we are facing.
+      const W = scene.clientWidth, Hh = scene.clientHeight * (parseFloat(getComputedStyle(scene).getPropertyValue('--horizon')) / 100);
+      const body = altDeg > -2 ? { alt: altDeg, az: az / rad } : { alt: Math.max(12, -altDeg * 0.8), az: (az / rad + 180) % 360 };
+      sun.classList.toggle('moon', altDeg <= -2);
+      const azFromSouth = ((body.az - 180 + 540) % 360) - 180; // -180..180, negative = east (left)
+      sun.style.left = `${50 + clamp(azFromSouth / 110, -1.2, 1.2) * 46}%`;
+      sun.style.top = `${Hh - clamp(body.alt / 62, -0.2, 1) * Hh * 0.86}px`;
+      root.setProperty('--glow', altDeg < 6 ? 'rgba(255,170,110,.55)' : 'rgba(255,228,160,.7)');
+
+      // The shadow: hinge the type on its baseline, flip it onto the ground, lean it away from the sun.
+      if (altDeg > 0.3) {
+        const cot = clamp(1 / Math.tan(alt), 0, 3.2);
+        const sinA = Math.sin(az), cosA = Math.min(Math.cos(az), -0.18);
+        const k = 0.42;                      // ground foreshortening
+        const c = cot * sinA * 0.5;          // screen x lean (morning sun in the east → shadow to the right)
+        const d = cot * cosA * k;            // negative: flipped onto the ground toward us
+        cast.style.transform = `matrix(1, 0, ${(-c).toFixed(4)}, ${d.toFixed(4)}, 0, 0)`;
+        const fade = clamp(altDeg / 4, 0, 1);
+        cast.style.opacity = String(fade * clamp(0.5 - cot * 0.06, 0.22, 0.5));
+        root.setProperty('--blur', `${(0.8 + cot * 0.9).toFixed(2)}px`);
+        root.setProperty('--shadow', altDeg < 10 ? 'rgb(70,40,40)' : 'rgb(30,38,70)');
+      } else {
+        // Moonlight: faint, short, from the moon's side.
+        const sinA = Math.sin(body.az * rad);
+        cast.style.transform = `matrix(1, 0, ${(sinA * 0.9).toFixed(4)}, -0.28, 0, 0)`;
+        cast.style.opacity = String(clamp((-altDeg - 4) / 12, 0, 1) * 0.22);
+        root.setProperty('--blur', '3px');
+        root.setProperty('--shadow', 'rgb(0,0,0)');
+      }
+
+      const h = Math.floor(minutes / 60) % 24, m = Math.floor(minutes % 60);
+      const ampm = h < 12 ? 'am' : 'pm';
+      timeEl.textContent = `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; };
+    let following = true;
+    let anim = null;
+
+    function setTime(min, fromUser = false) {
+      clock.value = String(Math.round(min) % 1440);
+      render(min);
+      if (fromUser) {
+        following = false;
+        nowBtn.hidden = false;
+        caption.textContent = 'drag the sun';
+      }
+    }
+
+    clock.addEventListener('input', () => { cancelAnimationFrame(anim); setTime(+clock.value, true); });
+    nowBtn.addEventListener('click', () => {
+      following = true; nowBtn.hidden = true; caption.textContent = 'your local time';
+      sweep(+clock.value, nowMinutes(), 1200);
+    });
+
+    // Glide the sun from one time to another.
+    function sweep(from, to, ms) {
+      cancelAnimationFrame(anim);
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = clamp((t - t0) / ms, 0, 1);
+        const e = 1 - Math.pow(1 - k, 3);
+        setTime(lerp(from, to, e));
+        if (k < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    }
+
+    const resize = () => { measureBaseline(); drawStars(); render(+clock.value); };
+    addEventListener('resize', resize);
+    setInterval(() => { if (following) setTime(nowMinutes()); }, 30000);
+
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      measureBaseline();
+      drawStars();
+      const now = nowMinutes();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTime(now);
+      else { setTime(now - 300); sweep(now - 300, now, 2600); }
+    });
+    // Allow ?t=HH:MM for previews.
+    const q = new URLSearchParams(location.search).get('t');
+    if (q && /^\d{1,2}:\d{2}$/.test(q)) {
+      const [hh, mm] = q.split(':').map(Number);
+      following = false;
+      const target = hh * 60 + mm;
+      const _now = nowMinutes;
+      window.__fixedTime = target;
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { cancelAnimationFrame(anim); setTime(target); }, 50));
+    }
+  })();
+  </script>
+  <script src="../lab-nav.js" defer></script>
+</body>
+</html>

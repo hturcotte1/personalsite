@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Henry Turcotte</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Henry Turcotte likes building things.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Inter"; src: url("../../assets/fonts/inter-latin-opsz-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "Plex Mono"; src: url("../../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+
+    :root {
+      --bg: #f6f7f4; --ink: #17191e; --ink-2: #6b6f78; --rule: #dfe1dc;
+      --A: #2c9a69; --C: #3268d1; --G: #c9901b; --T: #d24a3e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0f1113; --ink: #e9ebe7; --ink-2: #8d929b; --rule: #25282c; --A: #45c08a; --C: #6b98f0; --G: #e2ac3d; --T: #ef6e60; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg); color: var(--ink);
+      font: 400 17px/1.72 "Inter", system-ui, sans-serif; font-optical-sizing: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--ink); color: var(--bg); }
+    .mono { font-family: "Plex Mono", ui-monospace, monospace; }
+
+    main { max-width: 38rem; margin: 0 auto; padding: clamp(56px, 12vh, 128px) 24px 96px; position: relative; z-index: 1; }
+
+    .meta { font-size: 12px; color: var(--ink-2); letter-spacing: .04em; margin: 0 0 22px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .meta b { font-weight: 400; color: var(--ink); }
+
+    h1 { font: 650 clamp(46px, 9vw, 92px)/.98 "Inter", system-ui, sans-serif; letter-spacing: -.045em; margin: 0 0 18px; }
+    .dna { font-size: 12.5px; line-height: 1.7; letter-spacing: .14em; word-spacing: .2em; margin: 0 0 56px; max-width: 34rem; cursor: pointer; user-select: all; }
+    .dna span { transition: opacity .3s; }
+    .dna .q { white-space: nowrap; }
+
+    .body p { margin: 0 0 1.15em; text-wrap: pretty; }
+    .body .lede { font-size: clamp(21px, 1rem + .8vw, 26px); line-height: 1.4; letter-spacing: -.01em; font-weight: 500; margin-bottom: 1em; }
+    .body a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--ink-2); }
+    .body a:hover { text-decoration-color: currentColor; }
+
+    footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 12px; color: var(--ink-2); letter-spacing: .02em; line-height: 1.8; }
+    footer .key span { margin-right: 14px; white-space: nowrap; }
+
+    /* letters waiting to be transcribed show a base instead */
+    .w { border-radius: 3px; transition: background-color .15s; }
+    .w.hot { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+    .c.p { color: transparent; position: relative; }
+    .c.p::after {
+      content: attr(data-b); position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+      font: 400 .74em/2.32 "Plex Mono", ui-monospace, monospace; color: var(--b);
+      opacity: .8;
+    }
+    h1 .c.p::after { line-height: 1.32; font-size: .6em; }
+    .lede .c.p::after { line-height: 1.9; }
+    .c.f::after { opacity: 1; font-weight: 400; text-shadow: 0 0 8px var(--b); }
+
+    #tip {
+      position: fixed; z-index: 10; pointer-events: none; opacity: 0; transform: translateY(4px);
+      transition: opacity .12s, transform .12s;
+      background: var(--ink); color: var(--bg); border-radius: 8px; padding: 10px 12px; max-width: min(420px, calc(100vw - 24px));
+      font: 400 11.5px/1.6 "Plex Mono", ui-monospace, monospace; letter-spacing: .06em;
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    }
+    #tip.on { opacity: 1; transform: none; }
+    #tip .word { font: 600 13px/1.4 "Inter", system-ui, sans-serif; letter-spacing: 0; margin-bottom: 4px; }
+    #tip .hex { opacity: .55; }
+    #tip .bases span { white-space: nowrap; }
+    #tip .bases i { font-style: normal; }
+    @media (prefers-color-scheme: light) {
+      #tip .bases .bA { color: #7fe3b4; } #tip .bases .bC { color: #9dbcff; } #tip .bases .bG { color: #ffd17a; } #tip .bases .bT { color: #ff9c90; }
+    }
+    @media (prefers-color-scheme: dark) {
+      #tip .bases .bA { color: #1c7a50; } #tip .bases .bC { color: #2952a8; } #tip .bases .bG { color: #8f6206; } #tip .bases .bT { color: #b5362b; }
+    }
+
+    #helix { position: fixed; top: 0; right: max(24px, calc((100vw - 38rem) / 2 - 220px)); width: 110px; height: 100vh; z-index: 0; pointer-events: none; }
+    @media (max-width: 1000px) { #helix { display: none; } }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <canvas id="helix" aria-hidden="true"></canvas>
+  <main>
+    <p class="meta mono" aria-hidden="true"><span><b>5′</b> → 3′</span><span>reading frame: 1</span><span id="count">0 bp</span></p>
+    <h1 class="seq">Henry Turcotte</h1>
+    <p class="dna mono" id="dna" title="Henry Turcotte, two bits per base" aria-hidden="true"></p>
+
+    <div class="body seq">
+      <p class="lede">I like building things. My current (broad) interests include human and machine consciousness, America’s supply chain, biotechnology, and many more.</p>
+      <p>I am a cofounder of <a href="https://irrigant.xyz/" target="_blank" rel="noopener">Irrigant</a>, where we built Helios&thinsp;—&thinsp;an agentic agronomist for farmers.</p>
+      <p>I am also working with <a href="https://nqb8.com/" target="_blank" rel="noopener">nqb8</a>, a venture studio in Washington DC. I run special projects at <a href="https://zelcast.com/" target="_blank" rel="noopener">Zelcast</a>, a talent firm building relationships with the engineers who are hardest to reach. We partner with the most ambitious venture-backed startups, and are currently <a href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144" target="_blank" rel="noopener">hiring</a>!</p>
+      <p>I am also poking at a new idea, so hopefully more on that soon!</p>
+      <p>I write about philosophy and AI on <a href="https://x.com/htnry11" target="_blank" rel="noopener">X</a> and aim to read something new every day. Find me on <a href="https://www.linkedin.com/in/henryturcotte/" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://github.com/hturcotte1" target="_blank" rel="noopener">GitHub</a>, or email @ <a href="mailto:henrylachtur@gmail.com">henrylachtur@gmail.com</a>.</p>
+    </div>
+
+    <footer class="mono">
+      <div><span id="hint">Hover any word to read its sequence.</span> Every character is a byte; every byte is four bases.</div>
+      <div class="key" aria-hidden="true"><span style="color:var(--A)">A = 00</span><span style="color:var(--C)">C = 01</span><span style="color:var(--G)">G = 10</span><span style="color:var(--T)">T = 11</span></div>
+    </footer>
+  </main>
+  <div id="tip" aria-hidden="true"></div>
+
+  <script>
+  (() => {
+    const BASES = 'ACGT';
+    const enc = new TextEncoder();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    if (coarse) document.getElementById('hint').textContent = 'Tap any word to read its sequence.';
+
+    // Two bits per base, most significant first: one byte → four bases.
+    const toBases = (str) => {
+      let out = '';
+      for (const b of enc.encode(str)) for (let s = 6; s >= 0; s -= 2) out += BASES[(b >> s) & 3];
+      return out;
+    };
+    const hex = (str) => [...enc.encode(str)].map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+    const colorOf = (b) => `var(--${b})`;
+
+    /* ── the name, as sequence ── */
+    const dna = document.getElementById('dna');
+    const NAME = 'Henry Turcotte';
+    const nameSeq = toBases(NAME);
+    nameSeq.match(/.{1,4}/g).forEach((quad, i) => {
+      if (i) dna.append(' ');
+      const q = document.createElement('span');
+      q.className = 'q';
+      for (const b of quad) {
+        const s = document.createElement('span');
+        s.textContent = b; s.style.color = colorOf(b);
+        q.append(s);
+      }
+      dna.append(q);
+    });
+
+    /* ── wrap every word and every letter ── */
+    const chars = [];
+    const words = [];
+    for (const root of document.querySelectorAll('.seq')) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        const frag = document.createDocumentFragment();
+        for (const tok of node.nodeValue.split(/(\s+)/)) {
+          if (!tok) continue;
+          if (/^\s+$/.test(tok)) { frag.append(tok); continue; }
+          const w = document.createElement('span');
+          w.className = 'w';
+          w.dataset.word = tok;
+          for (const ch of tok) {
+            const c = document.createElement('span');
+            c.className = 'c';
+            c.textContent = ch;
+            c._seq = toBases(ch);
+            w.append(c);
+            chars.push(c);
+          }
+          words.push(w);
+          frag.append(w);
+        }
+        node.replaceWith(frag);
+      }
+    }
+    const total = chars.reduce((n, c) => n + c._seq.length, 0);
+    const count = document.getElementById('count');
+
+    /* ── transcription: a polymerase front reads left to right ── */
+    const setBase = (c, b) => { c.dataset.b = b; c.style.setProperty('--b', colorOf(b)); };
+    function transcribe() {
+      let bp = 0;
+      if (reduce) { count.textContent = `${total} bp`; return; }
+      chars.forEach((c, i) => { c.classList.add('p'); setBase(c, c._seq[(i * 3) % 4]); });
+      const PER = 5.2, LEAD = 44, start = performance.now() + 350;
+      let done = 0;
+      const frame = (now) => {
+        const head = (now - start) / PER;                  // index of the front
+        while (done < chars.length && done < head) {
+          const c = chars[done];
+          c.classList.remove('p', 'f');
+          bp += c._seq.length;
+          done++;
+        }
+        const hi = Math.min(chars.length, Math.ceil(head + LEAD));
+        for (let i = done; i < hi; i++) {
+          const c = chars[i];
+          c.classList.add('f');
+          // flicker through the character's own four bases
+          setBase(c, c._seq[(Math.floor(now / 45) + i) % c._seq.length]);
+        }
+        count.textContent = `${bp} bp`;
+        if (done < chars.length) requestAnimationFrame(frame);
+        else count.textContent = `${total} bp`;
+      };
+      requestAnimationFrame(frame);
+    }
+
+    /* ── tooltips ── */
+    const tip = document.getElementById('tip');
+    let hot = null;
+    function show(w) {
+      if (hot) hot.classList.remove('hot');
+      hot = w; w.classList.add('hot');
+      const word = w.dataset.word;
+      const seq = toBases(word);
+      tip.innerHTML = '';
+      const t = document.createElement('div'); t.className = 'word'; t.textContent = word;
+      const h = document.createElement('div'); h.className = 'hex'; h.textContent = hex(word);
+      const b = document.createElement('div'); b.className = 'bases';
+      seq.match(/.{1,4}/g).forEach((q, i) => {
+        if (i) b.append(' ');
+        const g = document.createElement('span');
+        for (const ch of q) { const s = document.createElement('i'); s.className = 'b' + ch; s.textContent = ch; g.append(s); }
+        b.append(g);
+      });
+      tip.append(t, h, b);
+      const r = w.getBoundingClientRect();
+      tip.classList.add('on');
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = r.left + r.width / 2 - tw / 2;
+      x = Math.max(12, Math.min(innerWidth - tw - 12, x));
+      let y = r.top - th - 10;
+      if (y < 8) y = r.bottom + 10;
+      tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+    }
+    function hide() { tip.classList.remove('on'); if (hot) hot.classList.remove('hot'); hot = null; }
+    for (const w of words) {
+      w.addEventListener('mouseenter', () => show(w));
+      w.addEventListener('mouseleave', hide);
+    }
+    if (coarse) {
+      document.addEventListener('click', (e) => {
+        const w = e.target.closest('.w');
+        if (w && !e.target.closest('a')) { show(w); e.preventDefault(); }
+        else if (!w) hide();
+      });
+    }
+    addEventListener('scroll', hide, { passive: true });
+
+    dna.addEventListener('click', () => { if (!reduce) transcribe(); });
+
+    /* ── a slow double helix in the margin ── */
+    const cv = document.getElementById('helix');
+    const ctx = cv.getContext('2d');
+    let W = 0, H = 0, dpr = 1;
+    const css = getComputedStyle(document.documentElement);
+    const pal = () => ({ ink: css.getPropertyValue('--ink').trim(), A: css.getPropertyValue('--A').trim(), C: css.getPropertyValue('--C').trim(), G: css.getPropertyValue('--G').trim(), T: css.getPropertyValue('--T').trim() });
+    let P = pal();
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { P = pal(); });
+    function size() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+    }
+    const PAIR = { A: 'T', T: 'A', C: 'G', G: 'C' };
+    function drawHelix(t) {
+      if (!W) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, R = W * 0.3, k = 0.021, phase = t * 0.00045 + scrollY * 0.004;
+      const STEP = 13, off = scrollY % STEP;
+      const startIdx = Math.floor(scrollY / STEP);
+      // rungs
+      for (let y = -off, n = startIdx; y < H + STEP; y += STEP, n++) {
+        const a = (y + scrollY) * k + phase;
+        const x1 = cx + R * Math.sin(a), x2 = cx + R * Math.sin(a + Math.PI);
+        const depth = (Math.cos(a) + 1) / 2;
+        const base = nameSeq[((n % nameSeq.length) + nameSeq.length) % nameSeq.length];
+        const fade = Math.min(1, y / 120, (H - y) / 120);
+        ctx.globalAlpha = Math.max(0, fade) * (0.25 + 0.45 * depth);
+        ctx.lineWidth = 1.6;
+        const mid = (x1 + x2) / 2;
+        ctx.strokeStyle = P[base]; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(mid, y); ctx.stroke();
+        ctx.strokeStyle = P[PAIR[base]]; ctx.beginPath(); ctx.moveTo(mid, y); ctx.lineTo(x2, y); ctx.stroke();
+      }
+      // backbones
+      for (const shift of [0, Math.PI]) {
+        ctx.strokeStyle = P.ink; ctx.lineWidth = 1.3;
+        let prev = null;
+        for (let y = 0; y <= H; y += 3) {
+          const a = (y + scrollY) * k + phase + shift;
+          const x = cx + R * Math.sin(a);
+          const depth = (Math.cos(a) + 1) / 2;
+          const fade = Math.min(1, y / 120, (H - y) / 120);
+          if (prev) {
+            ctx.globalAlpha = Math.max(0, fade) * (0.18 + 0.55 * depth);
+            ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(x, y); ctx.stroke();
+          }
+          prev = [x, y];
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    let raf = 0;
+    const loop = (t) => { drawHelix(reduce ? 0 : t); if (!reduce) raf = requestAnimationFrame(loop); };
+    addEventListener('resize', () => { size(); drawHelix(performance.now()); });
+    if (reduce) addEventListener('scroll', () => drawHelix(0), { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cancelAnimationFrame(raf); else if (!reduce) raf = requestAnimationFrame(loop);
+    });
+
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      size();
+      raf = requestAnimationFrame(loop);
+      transcribe();
+    });
+  })();
+  </script>
+  <script src="../lab-nav.js" defer></script>
+</body>
+</html>

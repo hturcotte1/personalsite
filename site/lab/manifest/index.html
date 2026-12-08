@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Henry Turcotte</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Henry Turcotte likes building things.">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Archivo"; src: url("../../assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+    @font-face { font-family: "Plex Mono"; src: url("../../assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+
+    :root { --kraft: #c8a273; --kraft-2: #b98f5e; --paper: #fbfbf7; --ink: #121212; --stamp: #c8321f; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      min-height: 100svh; color: var(--ink);
+      background:
+        repeating-linear-gradient(90deg, rgba(90, 60, 20, .05) 0 2px, transparent 2px 7px),
+        radial-gradient(120% 80% at 50% 0%, var(--kraft) 0%, var(--kraft-2) 100%);
+      font: 400 13px/1.45 "Plex Mono", ui-monospace, monospace;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* corrugation, a strip of tape */
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px);
+    }
+    a { color: inherit; }
+    .sans { font-family: "Archivo", system-ui, sans-serif; }
+
+    .stage { display: grid; justify-items: center; padding: clamp(28px, 7vh, 80px) 16px 40px; }
+
+    .printer {
+      width: min(470px, calc(100vw - 20px)); height: 18px; border-radius: 6px 6px 3px 3px;
+      background: linear-gradient(#2b2b2b, #111); position: relative; z-index: 3;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+    }
+    .printer::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: 3px; height: 3px; border-radius: 2px; background: #000; }
+    .printer i { position: absolute; right: 12px; top: 5px; width: 5px; height: 5px; border-radius: 50%; background: #3fdc6b; box-shadow: 0 0 6px #3fdc6b; }
+    .printer.busy i { animation: blink .25s steps(2) infinite; background: #ffb020; box-shadow: 0 0 6px #ffb020; }
+    @keyframes blink { 50% { opacity: .2; } }
+
+    .feed { width: min(440px, calc(100vw - 32px)); margin-top: -6px; position: relative; z-index: 2; clip-path: inset(0 -60px -60px -60px); padding-bottom: 30px; }
+    .label {
+      background: var(--paper); position: relative;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 18px 34px -10px rgba(40, 20, 0, .45);
+      transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); transform-origin: 50% 0;
+      border-radius: 2px;
+    }
+    .label::before { /* thermal paper sheen */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .5) 50%, transparent 60%);
+      mix-blend-mode: soft-light;
+    }
+
+    .row { border-bottom: 3px solid var(--ink); padding: 10px 14px; position: relative; }
+    .row:last-child { border-bottom: 0; }
+    .k { font: 800 10px/1 "Archivo", sans-serif; font-stretch: 100%; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 6px; }
+
+    .head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+    .mark { background: var(--ink); color: var(--paper); font: 900 44px/1 "Archivo", sans-serif; font-stretch: 62%; padding: 8px 10px 6px; letter-spacing: -.01em; }
+    .svc { font: 900 25px/.9 "Archivo", sans-serif; font-stretch: 70%; text-transform: uppercase; letter-spacing: .01em; }
+    .svc small { display: block; font: 600 10px/1.3 "Plex Mono", monospace; letter-spacing: .06em; margin-top: 6px; }
+    .of { text-align: right; font-size: 11px; line-height: 1.4; }
+    .of b { font: 900 22px/1 "Archivo", sans-serif; font-stretch: 80%; display: block; }
+
+    .two { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
+    .two > div { padding: 10px 14px; }
+    .two > div + div { border-left: 3px solid var(--ink); }
+    h1 { font: 900 30px/.92 "Archivo", sans-serif; font-stretch: 72%; text-transform: uppercase; margin: 0 0 6px; letter-spacing: .005em; }
+    .to { font: 900 22px/.95 "Archivo", sans-serif; font-stretch: 72%; text-transform: uppercase; margin: 0 0 6px; }
+
+    .contents ul { list-style: none; margin: 0; padding: 0; }
+    .contents li { display: flex; gap: 8px; align-items: baseline; }
+    .contents li::before { content: "■"; font-size: 8px; transform: translateY(-1px); }
+    .contents .qty { margin-left: auto; padding-left: 8px; white-space: nowrap; }
+    .contents .more { opacity: .8; }
+
+    .route { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+    .code { font: 900 clamp(26px, 8.4vw, 40px)/.86 "Archivo", sans-serif; font-stretch: 62%; letter-spacing: .01em; white-space: nowrap; }
+    .code span { display: inline-block; }
+    .code .q { color: transparent; -webkit-text-stroke: 1.6px var(--ink); }
+    .zip { border: 3px solid var(--ink); padding: 4px 8px; font: 900 20px/1 "Archivo", sans-serif; font-stretch: 80%; text-align: center; }
+    .zip small { display: block; font: 700 8px/1.2 "Plex Mono", monospace; letter-spacing: .1em; }
+
+    .track .k { margin-bottom: 12px; }
+    .track li.now { padding-right: 138px; min-height: 64px; }
+    .track ol { list-style: none; margin: 0; padding: 0 0 0 0; position: relative; }
+    .track ol::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 10px; width: 2px; background: repeating-linear-gradient(var(--ink) 0 3px, transparent 3px 6px); }
+    .track li { position: relative; padding: 0 0 9px 24px; }
+    .track li:last-child { padding-bottom: 0; }
+    .track li::before {
+      content: ""; position: absolute; left: 0; top: 3px; width: 14px; height: 14px; border-radius: 50%;
+      background: var(--paper); border: 2.5px solid var(--ink); box-sizing: border-box;
+    }
+    .track li.done::before { background: var(--ink); }
+    .track li.now::before { background: var(--ink); box-shadow: 0 0 0 0 rgba(18, 18, 18, .4); animation: ping 1.6s infinite; }
+    @keyframes ping { 70% { box-shadow: 0 0 0 9px rgba(18, 18, 18, 0); } 100% { box-shadow: 0 0 0 0 rgba(18, 18, 18, 0); } }
+    .track .st { font: 800 10px/1 "Archivo", sans-serif; letter-spacing: .12em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+    .track .st em { font-style: normal; font-weight: 600; opacity: .7; }
+    .track p { margin: 0; }
+    .track a { text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+    .hiring { background: var(--ink); color: var(--paper); padding: 0 4px; text-decoration: none; font-weight: 400; }
+    .hiring:hover { background: var(--stamp); }
+
+    .handling { display: grid; grid-template-columns: repeat(3, 1fr); padding: 0; }
+    .handling > div { padding: 10px 10px 9px; text-align: center; font: 800 9.5px/1.2 "Archivo", sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+    .handling > div + div { border-left: 3px solid var(--ink); }
+    .handling svg { display: block; width: 34px; height: 34px; margin: 0 auto 6px; }
+    .handling a { text-decoration: none; }
+
+    .bar { text-align: center; padding: 12px 14px 10px; }
+    .bar a { display: block; text-decoration: none; }
+    .bar svg { display: block; width: 100%; height: 74px; }
+    .bar .hr { letter-spacing: .18em; font-size: 12px; margin-top: 6px; }
+
+    .return { font-size: 11.5px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .return a { text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+
+    .stamp {
+      position: absolute; right: 12px; bottom: 10px; z-index: 4; pointer-events: none;
+      color: var(--stamp); border: 3.5px solid currentColor; border-radius: 6px; padding: 6px 10px 5px;
+      font: 900 22px/.9 "Archivo", sans-serif; font-stretch: 75%; text-transform: uppercase; text-align: center; letter-spacing: .02em;
+      transform: rotate(-11deg); opacity: .85; mix-blend-mode: multiply;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.75' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.75' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2.05'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .stamp small { display: block; font: 700 9px/1.3 "Plex Mono", monospace; letter-spacing: .12em; margin-top: 3px; }
+    .stamp.hit { animation: thunk .32s cubic-bezier(.2, .9, .3, 1.2) both; }
+    @keyframes thunk { 0% { transform: rotate(-4deg) scale(1.9); opacity: 0; } 60% { opacity: .9; } 100% { transform: rotate(-11deg) scale(1); opacity: .85; } }
+    .label.jolt { animation: jolt .28s ease-out; }
+    @keyframes jolt { 30% { transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)) translateY(3px) scale(.995); } }
+
+    /* packing slip */
+    .slip {
+      width: min(440px, calc(100vw - 32px)); margin: 6px auto 0; background: #f3efe4; padding: 22px 22px 18px;
+      box-shadow: 0 14px 30px -12px rgba(40, 20, 0, .5); transform: rotate(.6deg);
+      font-size: 13px; line-height: 1.6;
+    }
+    .slip h2 { font: 800 11px/1 "Archivo", sans-serif; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; display: flex; justify-content: space-between; border-bottom: 1.5px dashed var(--ink); padding-bottom: 10px; }
+    .slip p { margin: 0 0 .9em; }
+    .slip a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+    .slip .sig { margin-top: 14px; font-size: 11px; opacity: .7; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+    @media print { body { background: #fff; } .printer, .slip { display: none; } .label { box-shadow: none; transform: none; } }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="printer" id="printer" aria-hidden="true"><i></i></div>
+    <div class="feed">
+      <article class="label" id="label" aria-label="Shipping label for Henry Turcotte">
+
+        <div class="row head">
+          <div class="mark" aria-hidden="true">HT</div>
+          <div class="svc">Builder<br>Priority<small>SVC: BUILDS THINGS</small></div>
+          <div class="of">PKG<b>1/1</b>WT 1 HUMAN</div>
+        </div>
+
+        <div class="row two">
+          <div>
+            <p class="k">From</p>
+            <h1>Henry<br>Turcotte</h1>
+            <p>I like building things.</p>
+          </div>
+          <div>
+            <p class="k">Ship to</p>
+            <p class="to">Whoever<br>is reading</p>
+            <p id="where">Somewhere, Earth</p>
+          </div>
+        </div>
+
+        <div class="row contents">
+          <p class="k">Contents — current (broad) interests</p>
+          <ul>
+            <li>Human and machine consciousness <span class="qty">×1</span></li>
+            <li>America’s supply chain <span class="qty">×1</span></li>
+            <li>Biotechnology <span class="qty">×1</span></li>
+            <li class="more">And many more <span class="qty">×∞</span></li>
+          </ul>
+        </div>
+
+        <div class="row route">
+          <div>
+            <p class="k">Route</p>
+            <div class="code sans" aria-label="Irrigant, nqb8, Zelcast, then something new"><span>IRR</span> › <span>NQB8</span> › <span>ZLC</span> › <span class="q">???</span></div>
+          </div>
+          <div class="zip" aria-hidden="true"><small>SORT</small>H-01</div>
+        </div>
+
+        <div class="row track">
+          <p class="k">Tracking</p>
+          <ol>
+            <li class="done">
+              <div class="st">Irrigant <em>cofounder</em></div>
+              <p>Cofounded <a href="https://irrigant.xyz/" target="_blank" rel="noopener">Irrigant</a>, where we built Helios — an agentic agronomist for farmers.</p>
+            </li>
+            <li class="done">
+              <div class="st">nqb8 <em>Washington DC</em></div>
+              <p>Working with <a href="https://nqb8.com/" target="_blank" rel="noopener">nqb8</a>, a venture studio.</p>
+            </li>
+            <li class="done">
+              <div class="st">Zelcast <em>special projects</em></div>
+              <p><a href="https://zelcast.com/" target="_blank" rel="noopener">Zelcast</a> is a talent firm building relationships with the engineers who are hardest to reach. Currently <a class="hiring" href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144" target="_blank" rel="noopener">hiring</a></p>
+            </li>
+            <li class="now">
+              <div class="st">A new idea <em>ETA: soon</em></div>
+              <p>Being poked at. Hopefully more on that soon!</p>
+            </li>
+          </ol>
+          <div class="stamp" id="stamp" hidden>New idea<br>in transit<small>open soon</small></div>
+        </div>
+
+        <div class="row handling">
+          <div>
+            <svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M17 9c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V7c-4-1-9-1-13 2z"/><path d="M17 9v20"/></svg>
+            Reads daily
+          </div>
+          <div>
+            <a href="https://x.com/htnry11" target="_blank" rel="noopener">
+              <svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M8 26l2-7L23 6l5 5-13 13z"/><path d="M20 9l5 5"/><path d="M6 30h22"/></svg>
+              Writes on X
+            </a>
+          </div>
+          <div>
+            <svg viewBox="0 0 34 34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M17 4c-6 0-10 4-10 9 0 4 3 6 4 9h12c1-3 4-5 4-9 0-5-4-9-10-9z"/><path d="M12 26h10M13 30h8"/></svg>
+            Philosophy + AI
+          </div>
+        </div>
+
+        <div class="row bar">
+          <a href="mailto:henrylachtur@gmail.com" aria-label="Email henrylachtur@gmail.com">
+            <svg id="barcode" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="hr">henrylachtur@gmail.com</div>
+          </a>
+        </div>
+
+        <div class="row">
+          <p class="k">Return to sender</p>
+          <div class="return">
+            <a href="https://x.com/htnry11" target="_blank" rel="noopener">X</a>
+            <a href="https://www.linkedin.com/in/henryturcotte/" target="_blank" rel="noopener">LinkedIn</a>
+            <a href="https://github.com/hturcotte1" target="_blank" rel="noopener">GitHub</a>
+            <a href="mailto:henrylachtur@gmail.com">henrylachtur@gmail.com</a>
+          </div>
+        </div>
+
+      </article>
+    </div>
+
+    <section class="slip" aria-label="Packing slip">
+      <h2><span>Packing slip</span><span>No. 0001</span></h2>
+      <p>I like building things. My current (broad) interests include human and machine consciousness, America’s supply chain, biotechnology, and many more.</p>
+      <p>I am a cofounder of <a href="https://irrigant.xyz/" target="_blank" rel="noopener">Irrigant</a>, where we built Helios — an agentic agronomist for farmers.</p>
+      <p>I am also working with <a href="https://nqb8.com/" target="_blank" rel="noopener">nqb8</a>, a venture studio in Washington DC. I run special projects at <a href="https://zelcast.com/" target="_blank" rel="noopener">Zelcast</a>, a talent firm building relationships with the engineers who are hardest to reach. We partner with the most ambitious venture-backed startups, and are currently <a href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144" target="_blank" rel="noopener">hiring</a>!</p>
+      <p>I am also poking at a new idea, so hopefully more on that soon!</p>
+      <p>I write about philosophy and AI on <a href="https://x.com/htnry11" target="_blank" rel="noopener">X</a> and aim to read something new every day. Find me on <a href="https://www.linkedin.com/in/henryturcotte/" target="_blank" rel="noopener">LinkedIn</a>, <a href="https://github.com/hturcotte1" target="_blank" rel="noopener">GitHub</a>, or email @ <a href="mailto:henrylachtur@gmail.com">henrylachtur@gmail.com</a>.</p>
+      <p class="sig">Packed by H.T. · the barcode on the label is a real Code 128 of the email address. Scan it.</p>
+    </section>
+  </div>
+
+  <script>
+  (() => {
+    /* ── Code 128, set B: a real, scannable barcode ── */
+    const P = ["11011001100","11001101100","11001100110","10010011000","10010001100","10001001100","10011001000","10011000100","10001100100","11001001000","11001000100","11000100100","10110011100","10011011100","10011001110","10111001100","10011101100","10011100110","11001110010","11001011100","11001001110","11011100100","11001110100","11101101110","11101001100","11100101100","11100100110","11101100100","11100110100","11100110010","11011011000","11011000110","11000110110","10100011000","10001011000","10001000110","10110001000","10001101000","10001100010","11010001000","11000101000","11000100010","10110111000","10110001110","10001101110","10111011000","10111000110","10001110110","11101110110","11010001110","11000101110","11011101000","11011100010","11011101110","11101011000","11101000110","11100010110","11101101000","11101100010","11100011010","11101111010","11001000010","11110001010","10100110000","10100001100","10010110000","10010000110","10000101100","10000100110","10110010000","10110000100","10011010000","10011000010","10000110100","10000110010","11000010010","11001010000","11110111010","11000010100","10001111010","10100111100","10010111100","10010011110","10111100100","10011110100","10011110010","11110100100","11110010100","11110010010","11011011110","11011110110","11110110110","10101111000","10100011110","10001011110","10111101000","10111100010","11110101000","11110100010","10111011110","10111101110","11101011110","11110101110","11010000100","11010010000","11010011100"];
+    const STOP = "1100011101011";
+    function code128B(text) {
+      const vals = [...text].map(ch => ch.charCodeAt(0) - 32);
+      const check = (104 + vals.reduce((s, v, i) => s + v * (i + 1), 0)) % 103;
+      return P[104] + vals.map(v => P[v]).join('') + P[check] + STOP;
+    }
+    const bits = code128B('henrylachtur@gmail.com');
+    window.__barcodeBits = bits;
+    const svg = document.getElementById('barcode');
+    const QUIET = 10, n = bits.length + QUIET * 2;
+    svg.setAttribute('viewBox', `0 0 ${n} 60`);
+    let d = '';
+    for (let i = 0; i < bits.length;) {
+      if (bits[i] === '1') { let j = i; while (bits[j] === '1') j++; d += `M${i + QUIET} 0h${j - i}v60h-${j - i}z`; i = j; } else i++;
+    }
+    svg.innerHTML = `<path d="${d}" fill="#121212"/>`;
+
+    /* ── where is "whoever is reading"? Only the time zone, never anything more ── */
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz && tz.includes('/')) document.getElementById('where').textContent = tz.split('/').pop().replace(/_/g, ' ') + ', Earth';
+    } catch (e) {}
+
+    /* ── print it, then stamp it ── */
+    const label = document.getElementById('label'), printer = document.getElementById('printer'), stamp = document.getElementById('stamp');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function stampIt() {
+      stamp.hidden = false; stamp.classList.add('hit');
+      label.classList.add('jolt');
+    }
+    if (reduce) { stamp.hidden = false; return; }
+    const h = label.offsetHeight;
+    const ms = 2300;
+    const t0 = performance.now() + 250;
+    printer.classList.add('busy');
+    label.style.setProperty('--y', `${-h}px`);
+    const tick = (now) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      // thermal printers feed in little steps
+      const steps = Math.floor(k * 90) / 90;
+      const e = steps < 1 ? steps : 1;
+      label.style.setProperty('--y', `${-h * (1 - e)}px`);
+      if (k < 1) requestAnimationFrame(tick);
+      else {
+        printer.classList.remove('busy');
+        // the label tears off and settles
+        label.style.transition = 'transform .5s cubic-bezier(.3,1.4,.5,1)';
+        label.style.setProperty('--r', '-1.2deg');
+        setTimeout(stampIt, 650);
+      }
+    };
+    requestAnimationFrame(tick);
+  })();
+  </script>
+  <script src="../lab-nav.js" defer></script>
+</body>
+</html>
