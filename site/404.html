@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Resolve assets from the site root, wherever this 404 is served from. -->
+  <script>document.write('<base href="' + (location.hostname.endsWith('github.io') ? '/personalsite/' : '/') + '">');</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pruned · Henry Turcotte</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0a08">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .lost h1 { font-size: min(38vw, 42vh, 420px); }
+    .lost .sub { margin: 0.6em auto 0; max-width: 26em; color: var(--ink-2); font-size: clamp(16px, 0.9rem + 0.4vw, 19px); display: block; width: fit-content; }
+    .n-home { --x: 50%; --y: 86%; transform: translate(-7px, -50%); }
+    @media (max-width: 760px) { .n-home { --x: 34%; --y: 84%; } }
+  </style>
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body class="lost">
+  <canvas id="dish" aria-hidden="true"></canvas>
+  <header class="hero">
+    <div class="corner tl" data-repel><span class="mono">Henry Turcotte</span><span class="mono dim">Field notes</span></div>
+    <div class="corner tr" data-repel><span class="mono">Plate 404</span><span class="mono dim">Route abandoned</span></div>
+    <div class="title">
+      <h1 data-grow><span class="line">404</span></h1>
+      <p class="lede" data-repel><em>This path was pruned.</em></p>
+      <p class="sub" data-repel>Physarum withdraws from routes that don’t lead to food. Nothing grows here.</p>
+    </div>
+    <nav class="nodes" aria-label="Back">
+      <a class="node n-home" href="./"><span class="dot pulse" data-food></span><span class="tag" data-repel><b>Back to the network</b><i>henry turcotte</i></span></a>
+    </nav>
+    <p class="corner bl mono dim hint" data-repel><span class="fine-pointer">Move to shine a light · click to drop oats</span><span class="coarse-pointer">Tap anywhere to drop oats</span></p>
+  </header>
+  <div class="toast mono" role="status" aria-live="polite"></div>
+</body>
+</html>

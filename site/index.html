@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!--
+      ●───────●
+     ╱ ╲     ╱ ╲        Hello, view-source reader.
+    ●───●───●───●
+     ╲ ╱     ╲ ╱        This page is grown, not built: a few hundred thousand
+      ●───────●         simulated slime-mold agents, three rules each, no framework.
+                        The organism lives in assets/js/physarum.js.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Henry Turcotte</title>
+  <meta name="description" content="Henry Turcotte likes building things. Cofounder of Irrigant, working with nqb8, running special projects at Zelcast. Interested in human and machine consciousness, America’s supply chain and biotechnology.">
+  <meta name="author" content="Henry Turcotte">
+  <meta name="theme-color" content="#0b0a08">
+  <meta name="color-scheme" content="dark">
+
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Henry Turcotte">
+  <meta property="og:description" content="I like building things. This page was grown by a slime mold.">
+  <meta property="og:image" content="https://hturcotte1.github.io/personalsite/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The name Henry Turcotte grown out of glowing yellow slime-mold veins on a dark background.">
+  <meta property="profile:first_name" content="Henry">
+  <meta property="profile:last_name" content="Turcotte">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@htnry11">
+  <meta name="twitter:title" content="Henry Turcotte">
+  <meta name="twitter:description" content="I like building things. This page was grown by a slime mold.">
+  <meta name="twitter:image" content="https://hturcotte1.github.io/personalsite/assets/img/og.jpg">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="author" href="humans.txt">
+  <link rel="preload" href="assets/fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="module" src="assets/js/main.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Henry Turcotte",
+    "description": "I like building things.",
+    "email": "mailto:henrylachtur@gmail.com",
+    "sameAs": [
+      "https://x.com/htnry11",
+      "https://www.linkedin.com/in/henryturcotte/",
+      "https://github.com/hturcotte1"
+    ],
+    "worksFor": [
+      { "@type": "Organization", "name": "Irrigant", "url": "https://irrigant.xyz/" },
+      { "@type": "Organization", "name": "Zelcast", "url": "https://zelcast.com/" }
+    ],
+    "affiliation": { "@type": "Organization", "name": "nqb8", "url": "https://nqb8.com/" },
+    "knowsAbout": ["Consciousness", "Machine consciousness", "Supply chains", "Biotechnology", "Philosophy", "Artificial intelligence"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#now">Skip to content</a>
+  <canvas id="dish" aria-hidden="true"></canvas>
+
+  <header class="hero" id="top">
+    <div class="corner tl" data-repel><span class="mono">Henry Turcotte</span><span class="mono dim">Field notes</span></div>
+    <div class="corner tr" data-repel><span class="mono">Plate I</span><span class="mono dim" data-strain>P. polycephalum · wild type</span></div>
+
+    <div class="title">
+      <h1 data-grow><span class="line">Henry</span> <span class="line">Turcotte</span></h1>
+      <p class="lede" data-repel><em>I like building things.</em></p>
+    </div>
+
+    <nav class="nodes" aria-label="Where to find Henry">
+      <a class="node n-irrigant" href="https://irrigant.xyz/" target="_blank" rel="noopener"><span class="dot" data-food></span><span class="tag" data-repel><b>Irrigant</b><i>cofounder</i></span></a>
+      <a class="node n-nqb8" href="https://nqb8.com/" target="_blank" rel="noopener"><span class="dot" data-food></span><span class="tag" data-repel><b>nqb8</b><i>venture studio</i></span></a>
+      <a class="node n-zelcast" href="https://zelcast.com/" target="_blank" rel="noopener"><span class="dot" data-food></span><span class="tag" data-repel><b>Zelcast</b><i>special projects</i></span></a>
+      <a class="node n-idea" href="#idea"><span class="dot pulse" data-food></span><span class="tag" data-repel><b>???</b><i>incubating</i></span></a>
+      <a class="node n-x" href="https://x.com/htnry11" target="_blank" rel="noopener"><span class="dot" data-food></span><span class="tag" data-repel><b>X</b><i>@htnry11</i></span></a>
+      <a class="node n-linkedin" href="https://www.linkedin.com/in/henryturcotte/" target="_blank" rel="noopener"><span class="dot" data-food></span><span class="tag" data-repel><b>LinkedIn</b><i>in/henryturcotte</i></span></a>
+      <a class="node n-github" href="https://github.com/hturcotte1" target="_blank" rel="noopener"><span class="dot" data-food></span><span class="tag" data-repel><b>GitHub</b><i>hturcotte1</i></span></a>
+      <a class="node n-email" href="mailto:henrylachtur@gmail.com"><span class="dot" data-food></span><span class="tag" data-repel><b>Email</b><i>say hello</i></span></a>
+    </nav>
+
+    <p class="corner bl mono dim hint" data-repel><span class="fine-pointer">Move to shine a light · click to drop oats</span><span class="coarse-pointer">Tap anywhere to drop oats</span></p>
+    <a class="corner br mono scroll-cue" href="#now" data-repel>Field notes <span aria-hidden="true">↓</span></a>
+  </header>
+
+  <main>
+    <section class="section" id="now" aria-labelledby="now-h">
+      <h2 class="label" id="now-h" data-repel><span>01</span> Now</h2>
+
+      <article class="colony">
+        <span class="marker" data-food aria-hidden="true"></span>
+        <div data-repel>
+          <p class="meta">Irrigant <span>· cofounder</span></p>
+          <p class="statement">I am a cofounder of <a href="https://irrigant.xyz/" target="_blank" rel="noopener">Irrigant</a>, where we built Helios&thinsp;—&thinsp;an agentic agronomist for farmers.</p>
+        </div>
+      </article>
+
+      <article class="colony">
+        <span class="marker" data-food aria-hidden="true"></span>
+        <div data-repel>
+          <p class="meta">nqb8 <span>· venture studio · Washington DC</span></p>
+          <p class="statement">I am also working with <a href="https://nqb8.com/" target="_blank" rel="noopener">nqb8</a>, a venture studio in Washington&nbsp;DC.</p>
+        </div>
+      </article>
+
+      <article class="colony">
+        <span class="marker" data-food aria-hidden="true"></span>
+        <div data-repel>
+          <p class="meta">Zelcast <span>· special projects</span></p>
+          <p class="statement">I run special projects at <a href="https://zelcast.com/" target="_blank" rel="noopener">Zelcast</a>, a talent firm building relationships with the engineers who are hardest to reach. We partner with the most ambitious venture-backed startups, and are currently <a class="hiring" href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144" target="_blank" rel="noopener">hiring</a>!</p>
+        </div>
+      </article>
+
+      <article class="colony" id="idea">
+        <span class="marker pulse" data-food aria-hidden="true"></span>
+        <div data-repel>
+          <p class="meta">Untitled <span>· incubating</span></p>
+          <p class="statement">I am also poking at a new idea, so hopefully more on that soon!</p>
+          <div class="incubator" role="group" aria-label="New idea status">
+            <button class="redacted" type="button" aria-label="Reveal the new idea" data-redacted>
+              <span aria-hidden="true">████████ ██ ███████</span>
+            </button>
+            <p class="gauge mono">
+              <span class="bar" aria-hidden="true"><span class="fill"></span></span>
+              <span>germinating <span data-germ>0.0</span>%</span>
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="interests" aria-labelledby="interests-h">
+      <h2 class="label" id="interests-h" data-repel><span>02</span> Interests</h2>
+      <p class="kicker" data-repel>My current (broad) interests include</p>
+      <ul class="interests">
+        <li><span class="marker" data-food aria-hidden="true"></span><span class="it" data-repel>Human &amp; machine consciousness <small class="mono">see: the organism on this page has no brain</small></span></li>
+        <li><span class="marker" data-food aria-hidden="true"></span><span class="it" data-repel>America’s supply chain <small class="mono">see: Tero et al., <i>Science</i>, 2010</small></span></li>
+        <li><span class="marker" data-food aria-hidden="true"></span><span class="it" data-repel>Biotechnology <small class="mono">see: everything below</small></span></li>
+        <li class="more"><span class="it" data-repel><em>…and many more.</em></span></li>
+      </ul>
+    </section>
+
+    <section class="section" id="why" aria-labelledby="why-h">
+      <h2 class="label" id="why-h" data-repel><span>03</span> Why is there a slime mold on this page?</h2>
+      <div class="essay" data-repel>
+        <p>What you’re looking at is a simulation of <i>Physarum polycephalum</i>, a bright yellow slime mold. It is a single cell. It has no brain and no nervous system.</p>
+        <p>Researchers once laid out oat flakes in the pattern of the cities around Tokyo. The mold grew a network with efficiency, cost and fault tolerance comparable to the region’s actual rail system<sup><a href="#ref-1" id="cite-1">1</a></sup>. A decade earlier, it found the shortest path through a maze<sup><a href="#ref-2" id="cite-2">2</a></sup>.</p>
+        <p>A brainless organism that designs supply networks sits right at the intersection of minds, logistics and biology. So this page is grown on it.</p>
+        <p>Every yellow vein you see is drawn by simulated agents following three rules: sense ahead, turn toward the strongest scent, leave a trail<sup><a href="#ref-3" id="cite-3">3</a></sup>. The links are food. Text is salt. Your cursor is a light, and <i>Physarum</i> avoids light.</p>
+        <ol class="refs mono">
+          <li id="ref-1">Tero et al., “Rules for Biologically Inspired Adaptive Network Design,” <i>Science</i> 327, 2010.</li>
+          <li id="ref-2">Nakagaki, Yamada &amp; Tóth, “Maze-solving by an amoeboid organism,” <i>Nature</i> 407, 2000.</li>
+          <li id="ref-3">Jones, “Characteristics of pattern formation and evolution in approximations of <i>Physarum</i> transport networks,” <i>Artificial Life</i> 16, 2010.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="elsewhere" aria-labelledby="elsewhere-h">
+      <h2 class="label" id="elsewhere-h" data-repel><span>04</span> Elsewhere</h2>
+      <p class="statement solo" data-repel>I write about philosophy and AI on <a href="https://x.com/htnry11" target="_blank" rel="noopener">X</a> and aim to read something new every day.</p>
+      <ul class="signals">
+        <li><span class="marker" data-food aria-hidden="true"></span><a href="https://x.com/htnry11" target="_blank" rel="noopener" data-repel><span class="mono">X</span><span class="handle">@htnry11</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><span class="marker" data-food aria-hidden="true"></span><a href="https://www.linkedin.com/in/henryturcotte/" target="_blank" rel="noopener" data-repel><span class="mono">LinkedIn</span><span class="handle">in/henryturcotte</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><span class="marker" data-food aria-hidden="true"></span><a href="https://github.com/hturcotte1" target="_blank" rel="noopener" data-repel><span class="mono">GitHub</span><span class="handle">hturcotte1</span><span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li class="email-row"><span class="marker" data-food aria-hidden="true"></span><a href="mailto:henrylachtur@gmail.com" data-repel><span class="mono">Email</span><span class="handle">henrylachtur@gmail.com</span><span class="arrow" aria-hidden="true">→</span></a><button class="copy mono" type="button" data-copy="henrylachtur@gmail.com" data-repel>copy</button></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="mono dim" data-repel>© <span data-year>2026</span> Henry Turcotte · Grown, not built · Set in Fraunces &amp; IBM Plex Mono · <a href="https://github.com/hturcotte1/personalsite" target="_blank" rel="noopener">source</a></p>
+  </footer>
+
+  <div class="lab mono" role="region" aria-label="Organism controls">
+    <span class="live" aria-hidden="true"></span>
+    <span class="readout"><span data-agents>—</span> agents · t+<span data-clock>00:00</span></span>
+    <button type="button" data-act="pause" aria-pressed="false" title="Pause (P)">Pause</button>
+    <button type="button" data-act="mutate" title="Mutate (M)">Mutate</button>
+    <button type="button" data-act="reset" title="Reinoculate (R)">Reset</button>
+  </div>
+
+  <div class="toast mono" role="status" aria-live="polite"></div>
+
+  <noscript><style>.lab{display:none}</style></noscript>
+</body>
+</html>
