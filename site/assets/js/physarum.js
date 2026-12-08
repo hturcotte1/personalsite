@@ -230,6 +230,7 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   vec4 t = texture(uTrail, uv);
   float m = (1.0 - exp(-max(t.r, 0.0) * uExposure)) * uGain;
+  m = max(m - 0.06, 0.0) / 0.94;   // drop the faint haze; keep the veins
   vec3 col = palette(m);
 
   float f = 1.0 - exp(-max(t.g, 0.0) * 0.35);
@@ -240,7 +241,7 @@ void main() {
   col += vec3(1.0, 0.86, 0.6) * 0.035 * l * l * step(0.001, uLight.w);
 
   vec2 q = uv - 0.5;
-  col *= 1.0 - dot(q, q) * 0.55;
+  col = uBg + (col - uBg) * (1.0 - dot(q, q) * 0.55);
   col += (hash(gl_FragCoord.xy + fract(uTime * 0.37) * 517.0) - 0.5) * 0.022;
   col = mix(uBg, col, uFade);
   o = vec4(col, 1.0);
@@ -305,7 +306,7 @@ export class Physarum {
       maxAgents: 640000,
       exposure: 1.1,
       lengthScale: 1,
-      foodGlow: 0.62,
+      foodGlow: 0.85,
       maskStrength: 0.3,
       bg: [0.043, 0.039, 0.031],
     }, opts);
@@ -732,6 +733,24 @@ export class Physarum {
     gl.uniform4fv(u.uLight, this.light);
     gl.uniform3fv(u.uBg, this.opts.bg);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /** Resolves once the GPU has caught up with everything issued so far. */
+  settled() {
+    const gl = this.gl;
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    return new Promise((resolve) => {
+      const poll = () => {
+        if (this.lost || !sync || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED) {
+          if (sync) gl.deleteSync(sync);
+          resolve();
+        } else {
+          setTimeout(poll, 30);
+        }
+      };
+      poll();
+    });
   }
 
   /** Randomise the genome. Returns the new strain name. */

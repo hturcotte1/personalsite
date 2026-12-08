@@ -1,14 +1,15 @@
 # henry turcotte — grown, not built
 
-Personal site for Henry Turcotte. The page is a living petri dish: a GPU simulation of
-*Physarum polycephalum* (a yellow slime mold) grows the name out of its own veins, then
-builds a transport network between everything on the page.
+Personal site for Henry Turcotte. Minimal on purpose: one column of words, and one
+living thing. The name at the top is grown in real time by a GPU simulation of
+*Physarum polycephalum*, a yellow slime mold.
 
-- **Links are food.** Every `[data-food]` element feeds the organism, so it wires them together.
-- **Text is salt.** Every `[data-repel]` element repels it, so reading areas stay clear.
-- **The cursor is a light.** *Physarum* avoids light. Click (or tap) to drop oats.
-- **Scrolling** moves the dish with the page; newly exposed territory gets colonised fresh.
-- **Lab controls** (bottom right after you scroll): `P` pause, `M` mutate the genome, `R` reinoculate.
+- The letters are food, so the mold lives in them and sends a few veins out around them.
+- The text below is salt, so the mold stays off it.
+- The cursor is a light. *Physarum* avoids light, so hovering the name pushes it away.
+  Clicking (or tapping) near the name drops an oat it will reach for.
+- Small touches: paragraphs rise in on load, links grow a yellow underline on hover, and a
+  pulsing dot marks the idea that's still incubating.
 
 Why a slime mold: it has no brain, yet it re-derived the Tokyo rail network from oat
 flakes. That puts it right on top of three of Henry's interests: minds, supply chains
@@ -21,7 +22,7 @@ site/                      ← everything that gets deployed (no build step)
   index.html               ← all the copy lives here
   404.html                 ← "This path was pruned."
   assets/js/physarum.js    ← the organism: WebGL2 agent sim (Jones, 2010) + renderer
-  assets/js/main.js        ← page ↔ organism wiring, controls, easter eggs
+  assets/js/main.js        ← page ↔ organism wiring, small easter eggs
   assets/css/style.css
   assets/fonts/            ← Fraunces + IBM Plex Mono (SIL OFL), self-hosted
   assets/img/              ← social preview + touch icon (generated, see below)
@@ -42,8 +43,8 @@ Then open http://localhost:8000. ES modules need a server; opening the file dire
 
 ## Edit the words
 
-All copy is in `site/index.html`. Each project is an `<article class="colony">`, and
-its `.marker` is a food source. Add or remove articles freely; the organism re-routes on its own.
+All copy is in `site/index.html`, one `<p>` per paragraph. Change it freely; the
+organism re-measures the name on load and on resize.
 
 ## Deploy
 

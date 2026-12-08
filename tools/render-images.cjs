@@ -20,7 +20,7 @@ fs.mkdirSync(out, { recursive: true });
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForTimeout(1500);
-  await page.addStyleTag({ content: '.hint, .scroll-cue, .lab { display: none !important; }' });
+  await page.addStyleTag({ content: '.page { padding-top: 120px !important; } .prose p:not(:first-child), .colophon { display: none !important; } .prose p { animation: none !important; }' });
   await page.evaluate(() => window.physarum.pause());
   for (let i = 0; i < 900; i += 50) await page.evaluate(() => window.physarum.grow(50));
   await page.waitForTimeout(200);
