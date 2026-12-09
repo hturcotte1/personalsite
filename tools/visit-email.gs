@@ -15,8 +15,9 @@
  *     Execute as: Me. Who has access: Anyone. Click Deploy.
  *  5. Copy the "Web app" URL (it ends in /exec) into EMAIL_HOOK in site/assets/js/stats.js.
  *
- * If you change this script later, use Deploy → Manage deployments → edit (pencil) →
- * Version: New version, so the URL stays the same.
+ * If you change this script later (or paste in a newer copy of this file), use
+ * Deploy → Manage deployments → edit (pencil) → Version: New version → Deploy, so the
+ * URL stays the same.
  */
 
 const TO = 'henrylachtur@gmail.com';
@@ -37,14 +38,19 @@ function doPost(e) {
 
 // Visiting the web app URL in a browser just says it's running.
 function doGet() {
-  return ContentService.createTextOutput('Visit emails are on. They go to ' + TO + '.');
+  return ContentService.createTextOutput('Visit emails are on (version 2). They go to ' + TO + '.');
 }
 
 function sendTestEmail() {
   notify({
     site: 'henryturcotte',
     page: 'https://hturcotte1.github.io/personalsite/',
-    who: 'test',
+    who: '',
+    nick: 'amber-fox',
+    visits: 3,
+    first: Date.now() - 2 * 86400000,
+    known: 'test',
+    named: Date.now() - 2 * 86400000,
     referrer: 'https://www.linkedin.com/',
     ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]',
     touch: 5,
@@ -88,6 +94,13 @@ function notify(visit, test) {
 // anyone, so each field is cut down to the characters it should contain.
 function describe(v, n, zone) {
   const who = tidy(v.who, 40);
+  const known = tidy(v.known, 40);
+  const nick = /^[a-z]{2,12}-[a-z]{2,12}$/.test(String(v.nick)) ? String(v.nick) : '';
+  const visits = Math.floor(Number(v.visits)) > 0 ? Math.min(Math.floor(Number(v.visits)), 99999) : 0;
+  const when = (ms) => {
+    ms = Number(ms);
+    return ms > Date.UTC(2026, 0, 1) && ms < Date.now() + 86400000 ? Utilities.formatDate(new Date(ms), zone, 'MMM d, yyyy') : '';
+  };
   const page = /^https?:\/\/[a-z0-9.-]+(:\d+)?\/[\w\-./~%]*$/i.test(String(v.page)) ? String(v.page).slice(0, 200) : '';
   const from = source(v.referrer);
   const device = deviceOf(clip(v.ua, 400), Number(v.touch) || 0);
@@ -99,16 +112,28 @@ function describe(v, n, zone) {
   const path = where.replace(/^[^/]+/, '').replace(/^\/personalsite(?=\/)/, '');
   const sub = path && path !== '/' ? ' (' + path + ')' : '';
 
+  // Who it is, as far as anyone can tell: the personal link opened now, one this browser
+  // opened before, or else just this browser's nickname.
+  const name = who || known;
+  const label = name || nick;
   let subject;
-  if (who) subject = who + ' opened your site';
-  else if (from.name) subject = 'Someone came to your site from ' + from.name;
-  else if (device.app) subject = 'Someone opened your site in the ' + device.app + ' app';
-  else subject = 'Someone opened your site';
+  if (visits > 1 && label) subject = label + ' is back (visit ' + visits + ')';
+  else if (who) subject = who + ' opened your site';
+  else {
+    subject = nick ? 'New visitor: ' + nick : 'Someone opened your site';
+    if (from.name) subject += ' from ' + from.name;
+    else if (device.app) subject += ' in the ' + device.app + ' app';
+  }
   subject += sub;
 
+  const named = when(v.named);
   const lines = [
+    ['Who', who ? who + ' (opened your ?r=' + who + ' link)'
+      : known ? known + ' (this browser opened your ?r=' + known + ' link' + (named ? ' on ' + named : '') + ')'
+      : 'Unknown. Only someone who opens a personal link can be named'],
+    ['Browser nickname', nick && nick + ' (search your email for it to see every visit from this browser)'],
+    ['Visits from this browser', visits === 1 ? 'this is the first' : visits > 1 ? visits + ', the first on ' + (when(v.first) || 'an earlier day') : ''],
     ['Page', where],
-    ['Personal link', who && who + ' (from a link ending in ?r=' + who + ')'],
     ['Came from', from.text],
     ['Device', device.text],
     ['Screen', screen],

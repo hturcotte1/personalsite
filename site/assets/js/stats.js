@@ -17,6 +17,11 @@
  * Henry's account, which emails him (tools/visit-email.gs has the script and its setup).
  * A visit is one browser on the site; pages viewed within 30 minutes of each other belong
  * to the same visit. Bots and the same people left out above are never emailed about.
+ * So that visits can be told apart, each browser keeps a small record in its own storage
+ * (localStorage "visitor"): a random nickname such as "amber-fox", when it first came, how
+ * many visits it has made, and the name from a personal link it opened, if any. The record
+ * goes into the visit emails only, never to GoatCounter, and it can't name anyone who
+ * hasn't opened a personal link.
  */
 (() => {
   const ENDPOINT = 'https://henryturcotte.goatcounter.com/count';
@@ -66,18 +71,39 @@
       || window !== window.top || document.visibilityState === 'prerender' || navigator.webdriver
       || /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|quora link/i.test(navigator.userAgent);
   };
+  const ADJECTIVES = 'amber azure brisk calm cedar clever coral crisp dusty eager fern gentle golden hazel ivory jade keen lively lunar maple mellow misty noble olive quiet rapid rosy rusty sage silver snowy solar steady sunny swift tawny teal tidy velvet vivid warm witty zesty bright frosty plum stormy honey'.split(' ');
+  const ANIMALS = 'badger bison crane deer dove eagle falcon ferret finch fox gecko heron ibis jay koala lark lemur lion lynx marten moose newt otter owl panda puffin quail raven robin seal sloth stork swan tapir tiger toad trout vole walrus wolf wren yak zebra hare crab bee orca'.split(' ');
+  const pick = (list) => list[crypto.getRandomValues(new Uint32Array(1))[0] % list.length];
   const emailVisit = () => {
     if (!EMAIL_HOOK || leftOut()) return;
     const now = Date.now();
-    let last = 0;
-    try { last = Number(localStorage.getItem('visit-at')) || 0; localStorage.setItem('visit-at', String(now)); } catch { /* storage blocked */ }
-    if (now - last < 30 * 60 * 1000) return;
+    // This browser's record. Pages within 30 minutes of the last one are the same visit;
+    // a personal link with a new name is worth an email even then.
+    let me = {};
+    try { me = JSON.parse(localStorage.getItem('visitor')) || {}; } catch { /* none yet, or storage blocked */ }
+    if (!/^[a-z]+-[a-z]+$/.test(me.nick || '')) {
+      let last = 0;
+      try { last = Number(localStorage.getItem('visit-at')) || 0; localStorage.removeItem('visit-at'); } catch { /* storage blocked */ }
+      me = { nick: `${pick(ADJECTIVES)}-${pick(ANIMALS)}`, first: last || now, last, visits: last ? 1 : 0 };
+    }
+    const renamed = Boolean(who) && who !== me.name;
+    if (renamed) { me.name = who; me.named = now; }
+    const fresh = now - (Number(me.last) || 0) >= 30 * 60 * 1000;
+    if (fresh) me.visits = (Number(me.visits) || 0) + 1;
+    me.last = now;
+    try { localStorage.setItem('visitor', JSON.stringify(me)); } catch { /* storage blocked */ }
+    if (!fresh && !renamed) return;
     let referrer = '';
     try { if (document.referrer && new URL(document.referrer).host !== location.host) referrer = document.referrer; } catch { /* bad referrer */ }
     const body = JSON.stringify({
       site: 'henryturcotte',
       page: location.origin + location.pathname,
       who,
+      nick: me.nick,
+      visits: me.visits,
+      first: me.first,
+      known: me.name || '',
+      named: me.named || 0,
       referrer,
       ua: navigator.userAgent,
       touch: navigator.maxTouchPoints || 0,
@@ -96,9 +122,9 @@
   s.src = 'https://gc.zgo.at/count.js';
   s.dataset.goatcounter = ENDPOINT;
   s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true, no_events: true });
-  s.onload = () => { ready = true; queue.splice(0).forEach((v) => window.goatcounter.count(v)); };
-  // If an ad blocker stops GoatCounter, #toggle-goatcounter still turns visit emails off and on.
-  s.onerror = () => {
+  // If an ad blocker stops GoatCounter (or swaps in an empty script), nothing is counted
+  // there, and #toggle-goatcounter still turns visit emails off and on.
+  const blocked = () => {
     if (!TOGGLE) return;
     try {
       const off = localStorage.getItem('skipgc') === 't';
@@ -106,5 +132,11 @@
       alert(off ? 'Visits from this browser count again.' : 'Visits from this browser are no longer counted or emailed. Open this address again to undo.');
     } catch { /* storage blocked */ }
   };
+  s.onload = () => {
+    if (typeof window.goatcounter?.count !== 'function') return blocked();
+    ready = true;
+    queue.splice(0).forEach((v) => window.goatcounter.count(v));
+  };
+  s.onerror = blocked;
   document.head.appendChild(s);
 })();

@@ -109,6 +109,13 @@ holds the setup steps. Its web app URL is `EMAIL_HOOK` at the top of
 
 - A visit is one browser on the site. More pages within 30 minutes of each other don't
   send more emails.
+- **Telling visitors apart.** Each browser gets a random nickname on its first visit, kept
+  in its own storage, e.g. "New visitor: amber-fox from LinkedIn", later "amber-fox is
+  back (visit 3)". Once a browser has opened a personal link, later visits carry that name
+  even without the link: "sarah is back (visit 4)". Search your email for a nickname to
+  see every visit from that browser. A nickname belongs to one browser, so the same
+  person on a phone and a laptop shows up twice, and private windows or cleared storage
+  start over. Nicknames go into the emails only, never to GoatCounter.
 - Bots, automated browsers, `localhost` and browsers left out with `#toggle-goatcounter`
   are never emailed about.
 - Gmail lets a script send 100 emails a day. After 90 visits in a day you get one email
