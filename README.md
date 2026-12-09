@@ -103,9 +103,9 @@ choose its own event name with `data-stat="name"`.
 Each visit also sends an email to henrylachtur@gmail.com: which page, the personal link
 name if there was one, where the visitor came from, their device, screen, language and time
 zone. The emails are sent by a Google Apps Script in your own Google account,
-`tools/visit-email.gs`, which also holds the setup steps (about two minutes). Once it's
-deployed, its web app URL goes in `EMAIL_HOOK` at the top of `site/assets/js/stats.js`;
-while that is empty, no emails are sent.
+`tools/visit-email.gs` (the "Site visit emails" project at script.google.com), which also
+holds the setup steps. Its web app URL is `EMAIL_HOOK` at the top of
+`site/assets/js/stats.js`; emptying it turns the emails off.
 
 - A visit is one browser on the site. More pages within 30 minutes of each other don't
   send more emails.

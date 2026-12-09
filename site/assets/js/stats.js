@@ -21,7 +21,7 @@
 (() => {
   const ENDPOINT = 'https://henryturcotte.goatcounter.com/count';
   // The Apps Script web app URL (ends in /exec). Empty means no visit emails.
-  const EMAIL_HOOK = '';
+  const EMAIL_HOOK = 'https://script.google.com/macros/s/AKfycbwg_YVzcvPCw3kmtfL6lQWZ_A0g-f2n_vgIzCTt8eQxO0Ym5nYWLU9OY2Zu2A42rDS-wg/exec';
   const tidy = (s, max = 40) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max);
   const pathOf = (p) => p.replace(/^\/personalsite(?=\/|$)/, '') || '/';
 
