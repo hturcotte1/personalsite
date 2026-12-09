@@ -5,7 +5,7 @@
  * What gets recorded
  *   - one page view per visit to a page (paths are the same on github.io and a custom domain)
  *   - every link click, as an event named after the link: click/hiring, click/email, click/news…
- *   - personal links: add ?r=<name> to a URL you send someone, e.g. …/personalsite/?r=sarah.
+ *   - personal links: add ?r=<name> to a URL you send someone, e.g. henryturcotte.com/?r=sarah.
  *     The visit is recorded with "sarah (personal link)" as its referrer, plus an event
  *     link/sarah, and the tag is taken out of the address bar so the visitor never sees it.
  *   - anything else a page reports with window.stat('ui/skip'), etc.

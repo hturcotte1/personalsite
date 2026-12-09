@@ -5,6 +5,7 @@ GitHub: hturcotte1
 Contact: henrylachtur [at] gmail.com
 
 /* SITE */
+https://henryturcotte.com
 The homepage types itself on every visit, typos included.
 Earlier drafts (a slime mold, a shipping label) live at /lab/.
 Standards: HTML, CSS, JavaScript

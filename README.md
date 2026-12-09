@@ -67,8 +67,8 @@ Then open http://localhost:8000.
 ## Deploy
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which publishes `site/` to the
-`gh-pages` branch. GitHub Pages serves that branch at
-https://hturcotte1.github.io/personalsite/.
+`gh-pages` branch. GitHub Pages serves that branch at **https://henryturcotte.com**
+(the old address, https://hturcotte1.github.io/personalsite/, redirects there).
 
 ## Analytics
 
@@ -81,7 +81,7 @@ country, browser, device and screen size. It doesn't record who someone is, and 
 can identify a visitor by name.
 
 - **Personal links.** Add `?r=` and a name to the address, e.g.
-  `https://hturcotte1.github.io/personalsite/?r=sarah`. When that link is opened, the
+  `https://henryturcotte.com/?r=sarah`. When that link is opened, the
   visit's referrer reads `sarah (personal link)` and an event `link/sarah` is recorded.
   The `?r=` part is removed from the address bar as the page loads, so it isn't passed on
   when the link is shared again. Give each person or place their own name: `?r=yc-app`,
@@ -121,20 +121,23 @@ GoatCounter can also email you a summary: in the GoatCounter dashboard, open you
 settings, check the email address is henrylachtur@gmail.com and pick how often under
 *Email reports*.
 
-## Custom domain (once it's bought)
+## Domain
 
-1. Add a file named `CNAME` at the repo root containing just the domain, e.g. `henryturcotte.com`.
-   The deploy workflow copies it into the published site.
-2. At the registrar, point DNS at GitHub Pages:
-   - apex (`henryturcotte.com`): `A` records → `185.199.108.153`, `185.199.109.153`,
-     `185.199.110.153`, `185.199.111.153` (optionally `AAAA` → `2606:50c0:8000::153`,
-     `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`)
-   - `www`: `CNAME` → `hturcotte1.github.io`
-3. In the repo's **Settings → Pages**, confirm the custom domain and tick **Enforce HTTPS**.
-4. Update the absolute `og:image` / `twitter:image` URLs in `site/index.html` to the new domain.
+The site lives at `henryturcotte.com`. The `CNAME` file at the repo root names it; the
+deploy workflow copies it into the published site, which is how GitHub Pages knows the
+domain. The domain's DNS (at the registrar) points at GitHub Pages:
 
-Analytics needs no change: page paths are recorded without the `/personalsite` prefix, so
-stats from before and after the move line up.
+- apex (`henryturcotte.com`): `A` records → `185.199.108.153`, `185.199.109.153`,
+  `185.199.110.153`, `185.199.111.153`, and `AAAA` → `2606:50c0:8000::153`,
+  `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
+- `www`: `CNAME` → `hturcotte1.github.io` (GitHub redirects it to the apex)
+
+In the repo's **Settings → Pages**, **Enforce HTTPS** should be ticked. The absolute URLs
+in `site/index.html` (`og:url`, `og:image`, `twitter:image`, canonical link, JSON-LD) use
+the domain too; change them all if the domain ever changes.
+
+Analytics carried over unchanged: page paths are recorded without the old `/personalsite`
+prefix, so stats from before and after the move line up.
 
 ## Regenerate the preview images
 
