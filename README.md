@@ -100,20 +100,30 @@ choose its own event name with `data-stat="name"`.
 
 ### Visit emails
 
-Each visit also sends an email to henrylachtur@gmail.com: which page, the personal link
-name if there was one, where the visitor came from, their device, screen, language and time
-zone. The emails are sent by a Google Apps Script in your own Google account,
+Each visit also sends an email to henrylachtur@gmail.com saying who it was as far as can
+be told: the personal link name if there is one, which network they're on, roughly where,
+and where they came from. Subjects read like "Someone at Stanford University opened your
+site via LinkedIn", "Someone in Boise, Idaho opened your site" or "sarah is back (visit 4)".
+The emails are sent by a Google Apps Script in your own Google account,
 `tools/visit-email.gs` (the "Site visit emails" project at script.google.com), which also
 holds the setup steps. Its web app URL is `EMAIL_HOOK` at the top of
-`site/assets/js/stats.js`; emptying it turns the emails off.
+`site/assets/js/stats.js`; emptying it turns the emails off. After changing the script,
+deploy a new version (Deploy → Manage deployments → edit → New version) so the URL stays.
 
+- **Network and location.** The visitor's browser looks up its own internet address with
+  ipwho.is (ipinfo.io as a backup). Universities and most large companies own their
+  networks, so visitors there show up by name: "Stanford University", "Goldman Sachs".
+  People at home or on a phone show up as their internet provider plus a city. Corporate
+  security gateways (Zscaler and the like), VPNs and Apple's Private Relay hide the real
+  network, and an ad blocker can block the lookup; the email says so when that happens.
+  Only the network's name and the place are sent, never the address itself.
 - A visit is one browser on the site. More pages within 30 minutes of each other don't
   send more emails.
-- **Telling visitors apart.** Each browser gets a random nickname on its first visit, kept
-  in its own storage, e.g. "New visitor: amber-fox from LinkedIn", later "amber-fox is
-  back (visit 3)". Once a browser has opened a personal link, later visits carry that name
-  even without the link: "sarah is back (visit 4)". Search your email for a nickname to
-  see every visit from that browser. A nickname belongs to one browser, so the same
+- **Telling visitors apart.** Each browser gets a random nickname on its first visit, such
+  as "amber-fox", kept in its own storage. Returning browsers are marked "is back (visit 3)",
+  and the email names the nickname, so searching your email for it shows every visit from
+  that browser. Once a browser has opened a personal link, later visits carry that name
+  even without the link: "sarah is back (visit 4)". A nickname belongs to one browser, so the same
   person on a phone and a laptop shows up twice, and private windows or cleared storage
   start over. Nicknames go into the emails only, never to GoatCounter.
 - Bots, automated browsers, `localhost` and browsers left out with `#toggle-goatcounter`

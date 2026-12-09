@@ -22,6 +22,11 @@
  * many visits it has made, and the name from a personal link it opened, if any. The record
  * goes into the visit emails only, never to GoatCounter, and it can't name anyone who
  * hasn't opened a personal link.
+ * Each visit email also says which network the visitor is on and roughly where: the
+ * visitor's browser asks ipwho.is (or ipinfo.io as a backup) about its own internet
+ * address. Universities and most large companies own their networks, so visitors there
+ * show up under the organization's name; others show up as their internet provider and
+ * city. Only the network's name and the place go into the email, not the address.
  */
 (() => {
   const ENDPOINT = 'https://henryturcotte.goatcounter.com/count';
@@ -74,6 +79,22 @@
   const ADJECTIVES = 'amber azure brisk calm cedar clever coral crisp dusty eager fern gentle golden hazel ivory jade keen lively lunar maple mellow misty noble olive quiet rapid rosy rusty sage silver snowy solar steady sunny swift tawny teal tidy velvet vivid warm witty zesty bright frosty plum stormy honey'.split(' ');
   const ANIMALS = 'badger bison crane deer dove eagle falcon ferret finch fox gecko heron ibis jay koala lark lemur lion lynx marten moose newt otter owl panda puffin quail raven robin seal sloth stork swan tapir tiger toad trout vole walrus wolf wren yak zebra hare crab bee orca'.split(' ');
   const pick = (list) => list[crypto.getRandomValues(new Uint32Array(1))[0] % list.length];
+  const LOOKUPS = [
+    ['https://ipwho.is/', (j) => j.success !== false && { org: j.connection?.org, isp: j.connection?.isp, domain: j.connection?.domain, city: j.city, region: j.region, country: j.country }],
+    ['https://ipinfo.io/json', (j) => ({ org: String(j.org || '').replace(/^AS\d+\s+/, ''), hostname: j.hostname, city: j.city, region: j.region, country: j.country })],
+  ];
+  const lookUpNetwork = async () => {
+    for (const [url, read] of LOOKUPS) {
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 2500);
+      try {
+        const res = await fetch(url, { signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+        const net = res.ok && read(await res.json());
+        if (net && (net.org || net.city)) return net;
+      } catch { /* blocked or slow: try the next one */ } finally { clearTimeout(timer); }
+    }
+    return {};
+  };
   const emailVisit = () => {
     if (!EMAIL_HOOK || leftOut()) return;
     const now = Date.now();
@@ -95,7 +116,7 @@
     if (!fresh && !renamed) return;
     let referrer = '';
     try { if (document.referrer && new URL(document.referrer).host !== location.host) referrer = document.referrer; } catch { /* bad referrer */ }
-    const body = JSON.stringify({
+    const visit = {
       site: 'henryturcotte',
       page: location.origin + location.pathname,
       who,
@@ -106,13 +127,19 @@
       named: me.named || 0,
       referrer,
       ua: navigator.userAgent,
-      touch: navigator.maxTouchPoints || 0,
-      screen: `${screen.width}×${screen.height}`,
-      lang: navigator.language,
       tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
       local: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
-    });
-    fetch(EMAIL_HOOK, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body }).catch(() => {});
+    };
+    // Send once the network is known, or straight away if the visitor leaves first.
+    let sent = false;
+    const post = (net) => {
+      if (sent) return;
+      sent = true;
+      const body = JSON.stringify({ ...visit, net });
+      fetch(EMAIL_HOOK, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body }).catch(() => {});
+    };
+    addEventListener('pagehide', () => post({}), { once: true });
+    lookUpNetwork().then(post, () => post({}));
   };
   emailVisit();
 
