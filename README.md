@@ -21,12 +21,13 @@ site/                      ← everything that gets deployed (no build step)
   lab/                     ← earlier directions, kept for comparison (noindex)
     physarum/              ← the first homepage: a slime mold grows the name (WebGL2)
     manifest/              ← a shipping label that prints itself
-  assets/js/stats.js       ← visit and click counting (GoatCounter), on every page
+  assets/js/stats.js       ← visit and click counting (GoatCounter) and visit emails, on every page
   assets/js/, assets/css/  ← the rest is used by lab/physarum
   assets/fonts/            ← IBM Plex Mono, Fraunces, Archivo, Inter (SIL OFL), self-hosted
   assets/img/              ← social preview + touch icon (generated, see below)
 tools/render-images.cjs    ← regenerates og.jpg and apple-touch-icon.png
 tools/render-lab-thumbs.cjs← regenerates the lab index thumbnails
+tools/visit-email.gs       ← the Google Apps Script that emails you about each visit
 .github/workflows/deploy.yml
 ```
 
@@ -96,6 +97,29 @@ can identify a visitor by name.
 
 To count a new event from a page, call `window.stat?.('name', 'Description')`. A link can
 choose its own event name with `data-stat="name"`.
+
+### Visit emails
+
+Each visit also sends an email to henrylachtur@gmail.com: which page, the personal link
+name if there was one, where the visitor came from, their device, screen, language and time
+zone. The emails are sent by a Google Apps Script in your own Google account,
+`tools/visit-email.gs`, which also holds the setup steps (about two minutes). Once it's
+deployed, its web app URL goes in `EMAIL_HOOK` at the top of `site/assets/js/stats.js`;
+while that is empty, no emails are sent.
+
+- A visit is one browser on the site. More pages within 30 minutes of each other don't
+  send more emails.
+- Bots, automated browsers, `localhost` and browsers left out with `#toggle-goatcounter`
+  are never emailed about.
+- Gmail lets a script send 100 emails a day. After 90 visits in a day you get one email
+  saying so, and the rest of that day's visits are only counted in GoatCounter.
+- The script's URL is public in the page source, so someone could send it fake visits.
+  At worst that means junk emails, up to the daily limit; it can't read your mail or
+  send to anyone else.
+
+GoatCounter can also email you a summary: in the GoatCounter dashboard, open your user
+settings, check the email address is henrylachtur@gmail.com and pick how often under
+*Email reports*.
 
 ## Custom domain (once it's bought)
 

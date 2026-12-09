@@ -12,9 +12,16 @@
  *
  * Not counted: localhost, and any browser that has opened the site with #toggle-goatcounter
  * at the end of the URL (do that once on each of your own devices to leave yourself out).
+ *
+ * Visit emails: each new visit also sends one short message to a Google Apps Script in
+ * Henry's account, which emails him (tools/visit-email.gs has the script and its setup).
+ * A visit is one browser on the site; pages viewed within 30 minutes of each other belong
+ * to the same visit. Bots and the same people left out above are never emailed about.
  */
 (() => {
   const ENDPOINT = 'https://henryturcotte.goatcounter.com/count';
+  // The Apps Script web app URL (ends in /exec). Empty means no visit emails.
+  const EMAIL_HOOK = '';
   const tidy = (s, max = 40) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, max);
   const pathOf = (p) => p.replace(/^\/personalsite(?=\/|$)/, '') || '/';
 
@@ -50,6 +57,39 @@
   document.addEventListener('click', onClick, true);
   document.addEventListener('auxclick', onClick, true);
 
+  // One email per visit. The same exclusions as GoatCounter's, plus bots and test browsers.
+  const TOGGLE = location.hash === '#toggle-goatcounter';
+  const leftOut = () => {
+    try { if (localStorage.getItem('skipgc') === 't') return true; } catch { /* storage blocked */ }
+    return TOGGLE || location.protocol === 'file:'
+      || /^(localhost|127\.|0\.0\.0\.0|\[::1\]|.*\.local$)/.test(location.hostname)
+      || window !== window.top || document.visibilityState === 'prerender' || navigator.webdriver
+      || /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|quora link/i.test(navigator.userAgent);
+  };
+  const emailVisit = () => {
+    if (!EMAIL_HOOK || leftOut()) return;
+    const now = Date.now();
+    let last = 0;
+    try { last = Number(localStorage.getItem('visit-at')) || 0; localStorage.setItem('visit-at', String(now)); } catch { /* storage blocked */ }
+    if (now - last < 30 * 60 * 1000) return;
+    let referrer = '';
+    try { if (document.referrer && new URL(document.referrer).host !== location.host) referrer = document.referrer; } catch { /* bad referrer */ }
+    const body = JSON.stringify({
+      site: 'henryturcotte',
+      page: location.origin + location.pathname,
+      who,
+      referrer,
+      ua: navigator.userAgent,
+      touch: navigator.maxTouchPoints || 0,
+      screen: `${screen.width}×${screen.height}`,
+      lang: navigator.language,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      local: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+    });
+    fetch(EMAIL_HOOK, { method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true, body }).catch(() => {});
+  };
+  emailVisit();
+
   // GoatCounter's own script, told not to count on its own (we just did).
   const s = document.createElement('script');
   s.async = true;
@@ -57,5 +97,14 @@
   s.dataset.goatcounter = ENDPOINT;
   s.dataset.goatcounterSettings = JSON.stringify({ no_onload: true, no_events: true });
   s.onload = () => { ready = true; queue.splice(0).forEach((v) => window.goatcounter.count(v)); };
+  // If an ad blocker stops GoatCounter, #toggle-goatcounter still turns visit emails off and on.
+  s.onerror = () => {
+    if (!TOGGLE) return;
+    try {
+      const off = localStorage.getItem('skipgc') === 't';
+      if (off) localStorage.removeItem('skipgc'); else localStorage.setItem('skipgc', 't');
+      alert(off ? 'Visits from this browser count again.' : 'Visits from this browser are no longer counted or emailed. Open this address again to undo.');
+    } catch { /* storage blocked */ }
+  };
   document.head.appendChild(s);
 })();
