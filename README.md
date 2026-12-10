@@ -100,23 +100,33 @@ choose its own event name with `data-stat="name"`.
 
 ### Visit emails
 
-Each visit also sends an email to henrylachtur@gmail.com saying who it was as far as can
-be told: the personal link name if there is one, which network they're on, roughly where,
-and where they came from. Subjects read like "Someone at Stanford University opened your
-site via LinkedIn", "Someone in Boise, Idaho opened your site" or "sarah is back (visit 4)".
+Each visit by a person also sends an email to henrylachtur@gmail.com saying who it was as
+far as can be told, and what they did. Subjects read like "Someone at Stanford University
+spent 2m 10s on your site and clicked LinkedIn", "Someone in Boise, Idaho spent 45s on your
+site" or "sarah has been reading your site for 3m (visit 4)". The body adds the network,
+the place, where they came from, whether they watched the intro, and the visit count.
 The emails are sent by a Google Apps Script in your own Google account,
 `tools/visit-email.gs` (the "Site visit emails" project at script.google.com), which also
 holds the setup steps. Its web app URL is `EMAIL_HOOK` at the top of
 `site/assets/js/stats.js`; emptying it turns the emails off. After changing the script,
 deploy a new version (Deploy → Manage deployments → edit → New version) so the URL stays.
 
+- **When.** As the visitor leaves the page or switches away from it, or after three minutes
+  if they're still reading.
 - **Network and location.** The visitor's browser looks up its own internet address with
   ipwho.is (ipinfo.io as a backup). Universities and most large companies own their
   networks, so visitors there show up by name: "Stanford University", "Goldman Sachs".
   People at home or on a phone show up as their internet provider plus a city. Corporate
   security gateways (Zscaler and the like), VPNs and Apple's Private Relay hide the real
   network, and an ad blocker can block the lookup; the email says so when that happens.
-  Only the network's name and the place are sent, never the address itself.
+  Only the network's name and the place are sent, never the address itself. The rules
+  for what kind of network it is are in `stats.js` (`KINDS`), so they can change without
+  touching the Apps Script.
+- **Not people.** A visit with no tapping, typing or mouse movement is only emailed about
+  if it stays at least 10 seconds on an ordinary network. Scanners and scrapers on
+  data-center and proxy networks, which a new domain attracts plenty of, and anything gone
+  within seconds are still counted in GoatCounter but not emailed about. Personal-link
+  visits are always emailed about.
 - A visit is one browser on the site. More pages within 30 minutes of each other don't
   send more emails.
 - **Telling visitors apart.** Each browser gets a random nickname on its first visit, such
