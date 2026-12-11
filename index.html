@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<!--
+  Hello, view-source reader.
+  This page writes itself every time it loads: typos, second thoughts and all.
+  The script it follows is near the bottom of this file. No framework, no build step.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Henry Turcotte</title>
+  <meta name="description" content="Henry Turcotte likes building things. Cofounder of Irrigant, working with nqb8, running special projects at Zelcast. Interested in human and machine consciousness, America’s supply chain and biotechnology.">
+  <meta name="author" content="Henry Turcotte">
+  <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151514" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Henry Turcotte">
+  <meta property="og:description" content="I like building things.">
+  <meta property="og:url" content="https://henryturcotte.com/">
+  <meta property="og:image" content="https://henryturcotte.com/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A plain text document titled Henry Turcotte, beginning: I like building things.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@htnry11">
+  <meta name="twitter:title" content="Henry Turcotte">
+  <meta name="twitter:description" content="I like building things.">
+  <meta name="twitter:image" content="https://henryturcotte.com/assets/img/og.jpg">
+
+  <link rel="canonical" href="https://henryturcotte.com/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="author" href="humans.txt">
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Henry Turcotte",
+    "url": "https://henryturcotte.com/",
+    "description": "I like building things.",
+    "email": "mailto:henrylachtur@gmail.com",
+    "sameAs": [
+      "https://x.com/htnry11",
+      "https://www.linkedin.com/in/henryturcotte/",
+      "https://github.com/hturcotte1"
+    ],
+    "worksFor": [
+      { "@type": "Organization", "name": "Irrigant", "url": "https://irrigant.xyz/" },
+      { "@type": "Organization", "name": "Zelcast", "url": "https://zelcast.com/" }
+    ],
+    "affiliation": { "@type": "Organization", "name": "nqb8", "url": "https://nqb8.com/" },
+    "subjectOf": [
+      { "@type": "NewsArticle", "url": "https://www.ktvb.com/article/news/agriculture/inside-ag/boise-teens-ai-agriculture-inside-ag/277-6cf29271-f55d-4e60-9c70-873b8b1d24d2" },
+      { "@type": "NewsArticle", "url": "https://capitalpress.com/2026/05/26/western-innovator-high-school-students-work-on-ai-decision-tool-for-irrigators/" }
+    ],
+    "knowsAbout": ["Consciousness", "Machine consciousness", "Supply chains", "Biotechnology", "Philosophy", "Artificial intelligence"]
+  }
+  </script>
+  <style>
+    @font-face { font-family: "Plex Mono"; src: url("assets/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+    :root {
+      --paper: #fbfaf6; --ink: #1c1c1a; --mute: #8b897f; --rule: #e7e4da; --caret: #2f54eb;
+      --select: rgba(47, 84, 235, .16);
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #151514; --ink: #e8e6df; --mute: #85837a; --rule: #2a2a27; --caret: #7c95ff; --select: rgba(124, 149, 255, .22); }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--paper); color: var(--ink); }
+    body { font: 400 17.5px/1.78 "Plex Mono", ui-monospace, Menlo, monospace; -webkit-font-smoothing: antialiased; }
+    ::selection { background: var(--select); }
+
+    .bar {
+      position: fixed; inset: 0 0 auto 0; z-index: 5;
+      display: flex; align-items: center; gap: 16px;
+      height: 44px; padding: 0 20px;
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--rule);
+      font-size: 12px; color: var(--mute); letter-spacing: .01em;
+    }
+    .bar .file { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mute); flex: none; transition: background .3s; }
+    .bar.typing .dot { background: var(--caret); }
+    .bar.saved .dot { background: #3aa35b; animation: pop .5s cubic-bezier(.3, 1.8, .5, 1); }
+    @keyframes pop { from { transform: scale(.3); } }
+    .bar.typing .dot { animation: beat .9s ease-in-out infinite; }
+    @keyframes beat { 50% { transform: scale(.7); } }
+    .bar .dots { display: inline-block; width: 1.6em; text-align: left; }
+    .bar .dots::after { content: ""; animation: dots 1.2s steps(1) infinite; }
+    @keyframes dots { 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+    .bar .tick { width: 11px; height: 9px; margin-left: 5px; vertical-align: -1px; fill: none; stroke: #3aa35b; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .45s .1s ease-out forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    .bar .spacer { flex: 1; }
+    .bar button {
+      font: inherit; color: var(--ink); background: none; border: 1px solid var(--rule);
+      border-radius: 6px; padding: 4px 10px; cursor: pointer;
+    }
+    .bar button:hover { border-color: var(--mute); }
+
+    main { max-width: 68ch; margin: 0 auto; padding: 120px 24px 160px; min-height: 100svh; cursor: text; }
+    #doc h1 { font: inherit; font-size: 30px; line-height: 1.3; margin: 0 0 1.4em; letter-spacing: -.01em; min-height: 1.3em; }
+    #doc p { margin: 0 0 1.25em; min-height: 1.78em; }
+    /* links: plain while they're being typed, then the underline draws itself in */
+    #doc a {
+      color: inherit; text-decoration: none; transition: color .2s;
+      background: linear-gradient(var(--mute), var(--mute)) 0 calc(100% - 1px) / 0 1px no-repeat;
+    }
+    #doc a.drawn { animation: underline .55s cubic-bezier(.3, .7, .2, 1) both; }
+    @keyframes underline { to { background-size: 100% 1px; } }
+    #doc a:hover, #doc a:focus-visible { color: var(--caret); background-image: linear-gradient(var(--caret), var(--caret)); }
+
+    /* fresh ink: a new letter lands slightly blue and dries to black */
+    #doc .n { animation: ink .3s ease-out both; }
+    @keyframes ink { from { opacity: .15; color: var(--caret); } }
+    /* the spellchecker's opinion */
+    #doc .bad { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-skip-ink: none; animation: squiggle .35s ease-out both; }
+    @keyframes squiggle { from { text-decoration-color: transparent; } to { text-decoration-color: #e5484d; } }
+    /* a selection, before it gets typed over or deleted */
+    #doc .sel { background: var(--select); border-radius: 2px; box-shadow: 0 0 0 1px var(--select); }
+    /* autocomplete */
+    #doc .ghost { color: var(--mute); animation: ghost .25s ease-out both; }
+    #doc .ghost kbd {
+      font: 500 10px/1 "Plex Mono", ui-monospace, monospace; color: var(--mute);
+      border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 2px 5px; margin-left: 8px; vertical-align: 2px;
+    }
+    @keyframes ghost { from { opacity: 0; } }
+    .caret {
+      display: inline-block; width: 2px; height: 1.2em; margin: 0 -1px; vertical-align: -0.22em;
+      background: var(--caret); border-radius: 1px;
+    }
+    .idle .caret { animation: blink 1.05s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .bar button[hidden] { display: none; }
+    #skip { border-color: transparent; color: var(--mute); }
+    #skip:hover { color: var(--ink); border-color: var(--rule); }
+
+    @media (prefers-reduced-motion: reduce) {
+      #doc a { background-size: 100% 1px; }
+      #doc .n, #doc a.drawn, #doc .bad, #doc .ghost, .bar .dot, .bar .tick { animation: none !important; }
+      .bar .tick { stroke-dashoffset: 0; }
+    }
+
+    .final h1 { font-size: 30px; line-height: 1.3; font-weight: 400; margin: 0 0 1.4em; }
+    .final p { margin: 0 0 1.25em; }
+    .final a { color: inherit; text-underline-offset: 4px; text-decoration-color: var(--mute); }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 600px) {
+      body { font-size: 15.5px; }
+      #doc h1 { font-size: 24px; }
+      main { padding-top: 96px; }
+      .bar .count { display: none; }
+    }
+  </style>
+  <noscript><style>#final { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; } .bar { display: none; }</style></noscript>
+</head>
+<body>
+  <header class="bar" id="bar">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="file" id="file">Untitled</span>
+    <span class="spacer"></span>
+    <span class="count" id="count">0 words</span>
+    <span class="status" id="status">New document</span>
+    <button type="button" id="skip">Skip</button>
+    <button type="button" id="replay" hidden>Replay</button>
+  </header>
+
+  <main id="page">
+    <article id="doc" aria-hidden="true"></article>
+    <!-- The finished text, for screen readers and search engines. -->
+    <div class="sr-only final" id="final">
+      <h1>Henry Turcotte</h1>
+      <p>I like building things. My current (broad) interests include human and machine consciousness, America’s supply chain, biotechnology, and many more.</p>
+      <p>I am a cofounder of <a href="https://irrigant.xyz/">Irrigant</a>, where we built Helios — an agentic agronomist for farmers. We’ve been lucky enough to have been covered by a few local <a href="https://www.ktvb.com/article/news/agriculture/inside-ag/boise-teens-ai-agriculture-inside-ag/277-6cf29271-f55d-4e60-9c70-873b8b1d24d2">news</a> <a href="https://capitalpress.com/2026/05/26/western-innovator-high-school-students-work-on-ai-decision-tool-for-irrigators/">sources</a> as well!</p>
+      <p>I am also working with <a href="https://nqb8.com/">nqb8</a>, a venture studio in Washington DC. I run special projects at <a href="https://zelcast.com/">Zelcast</a>, a talent firm building relationships with the engineers who are hardest to reach. We partner with the most ambitious venture-backed startups, and are currently <a href="https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&amp;trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&amp;keywords=jobs&amp;origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&amp;originToLandingJobPostings=4497811504&amp;f_C=112338144">hiring</a>!</p>
+      <p>I am also poking at a new idea, so hopefully more on that soon!</p>
+      <p>I write about philosophy and AI on <a href="https://x.com/htnry11">X</a> and aim to read something new every day. Find me on <a href="https://www.linkedin.com/in/henryturcotte/">LinkedIn</a>, <a href="https://github.com/hturcotte1">GitHub</a>, or email @ <a href="mailto:henrylachtur@gmail.com">henrylachtur@gmail.com</a>.</p>
+    </div>
+  </main>
+
+  <script>
+  (() => {
+    const NEWS = 'https://www.ktvb.com/article/news/agriculture/inside-ag/boise-teens-ai-agriculture-inside-ag/277-6cf29271-f55d-4e60-9c70-873b8b1d24d2';
+    const SOURCES = 'https://capitalpress.com/2026/05/26/western-innovator-high-school-students-work-on-ai-decision-tool-for-irrigators/';
+    const HIRING = 'https://www.linkedin.com/jobs/search-results/?currentJobId=4497811504&trackingId=IoyWYAWuIZ0GRlIyVMVrYA%3D%3D&keywords=jobs&origin=COMPANY_PAGE_JOBS_CLUSTER_EXPANSION&originToLandingJobPostings=4497811504&f_C=112338144';
+
+    /* ── the script: what gets typed, flagged, selected, reconsidered ── */
+    const S = [];
+    let links = 0;
+    const t = (s, href = null, open = false) => S.push({ op: 'type', s, href, lk: href ? ++links : 0, open });
+    const bs = (n) => S.push({ op: 'back', n });
+    const mv = (n) => S.push({ op: 'move', n });
+    const p = (ms) => S.push({ op: 'pause', ms });
+    const sel = (...steps) => S.push({ op: 'sel', steps });     // shift+option+← one word at a time
+    const del = () => S.push({ op: 'del' });
+    const flag = (n) => S.push({ op: 'flag', n });              // the spellchecker underlines the last n letters
+    const ok = () => S.push({ op: 'ok' });                      // …and is satisfied again
+    const ac = (typed, rest, href) => {                         // autocomplete, accepted with tab
+      t(typed, href, true);
+      S.push({ op: 'suggest', s: rest, href, lk: links, ms: 700 });
+    };
+    const nl = () => t('\n');
+
+    p(600);
+    t('Henry Turcote'); p(150); flag(7); p(560); bs(1); t('te'); ok(); p(450);
+    nl();
+    t('I like making things.'); p(700); mv(-' things.'.length); p(220); sel(6); p(420); t('building'); p(180); mv(' things.'.length); p(260);
+    t(' My current interests include'); p(600);
+    mv(-' interests include'.length); p(250); t(' (broad)'); p(300); mv(' interests include'.length); p(150);
+    t(' human and machine consciousness, America’s supply chain, biotechnology, and many more.'); p(600);
+    nl();
+    t('I am a cofounder of '); t('Irrigant', 'https://irrigant.xyz/'); t(', where we built Helios — an agentic agronomist for farmers.'); p(320);
+    t(' We’ve been lucky enough to have been covered by a few local '); t('news', NEWS); t(' '); t('sources', SOURCES); t(' as well!'); p(550);
+    nl();
+    t('I am also working with '); t('nqb8', 'https://nqb8.com/'); t(', a venture studio in Washington DC. '); p(300);
+    t('I run special projects at '); t('Zelcast', 'https://zelcast.com/');
+    t(', a talent firm building relationships with the engineers who are hardest ot'); p(140); flag(2); p(360); bs(2); t('to'); ok(); t(' reach. ');
+    t('We partner with the most ambitious venture-backed startups, and are currently '); t('hiring', HIRING); t('!'); p(600);
+    nl();
+    t('I am also working on a secret'); p(1100); sel(6, 2, 3, 8); p(480); del(); p(380);
+    t('poking at a new idea, so hopefully more on that soon!'); p(650);
+    nl();
+    t('I write about philosophy and AI on '); t('X', 'https://x.com/htnry11');
+    t(' and aim to read something new every day. Find me on '); t('LinkedIn', 'https://www.linkedin.com/in/henryturcotte/');
+    t(', '); t('GitHub', 'https://github.com/hturcotte1'); t(', or email @ ');
+    ac('henrylachtur@gm', 'ail.com', 'mailto:henrylachtur@gmail.com'); t('.');
+
+    /* ── the document ── */
+    const doc = document.getElementById('doc');
+    const bar = document.getElementById('bar');
+    const fileEl = document.getElementById('file');
+    const countEl = document.getElementById('count');
+    const statusEl = document.getElementById('status');
+    const replayBtn = document.getElementById('replay');
+    const skipBtn = document.getElementById('skip');
+    const now = () => performance.now();
+    const FRESH = 300;     // ms a letter stays "wet"
+
+    let buf = [];          // [{c, href, lk, t, bad}]
+    let cur = 0;           // caret
+    let selection = null;  // {a: anchor, f: focus}
+    let ghost = null;      // autocomplete suggestion on screen
+    let drawn = {};        // link id → when its underline started drawing
+    let step = 0, k = 0;   // position in the script, and within the current op
+    let timer = null, done = false, kind = '';
+
+    const esc = (c) => c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : c;
+    const escAll = (str) => [...str].map(esc).join('');
+
+    /* editing primitives */
+    function dropSelection() {
+      if (!selection) return;
+      const lo = Math.min(selection.a, selection.f), hi = Math.max(selection.a, selection.f);
+      buf.splice(lo, hi - lo); cur = lo; selection = null;
+    }
+    function insert(c, href, lk) { dropSelection(); buf.splice(cur++, 0, { c, href, lk, t: now() }); }
+    function backspace() { if (selection) return dropSelection(); if (cur > 0) buf.splice(--cur, 1); }
+    function moveBy(d) { selection = null; cur = Math.max(0, Math.min(buf.length, cur + d)); }
+    function extend(n) { if (!selection) selection = { a: cur, f: cur }; selection.f = Math.max(0, selection.f - n); }
+
+    function render() {
+      const T = now();
+      const lo = selection ? Math.min(selection.a, selection.f) : -1, hi = selection ? Math.max(selection.a, selection.f) : -1;
+      let html = '', para = 0, link = 0, span = '';
+      const openPara = () => { html += para === 0 ? '<h1>' : '<p>'; };
+      const closeSpan = () => { if (span) { html += '</span>'; span = ''; } };
+      const closeLink = () => { closeSpan(); if (link) { html += '</a>'; link = 0; } };
+      const closePara = () => { closeLink(); html += para === 0 ? '</h1>' : '</p>'; para++; };
+      openPara();
+      for (let i = 0; i <= buf.length; i++) {
+        if (i === cur && !done && !selection) {
+          closeSpan();
+          html += '<span class="caret"></span>';
+          if (ghost) html += `<span class="ghost">${escAll(ghost)}<kbd>tab</kbd></span>`;
+        }
+        if (i === buf.length) break;
+        const ch = buf[i];
+        if (ch.c === '\n') { closePara(); openPara(); continue; }
+        const lk = ch.href ? ch.lk : 0;
+        if (lk !== link) {
+          closeLink();
+          if (lk) {
+            const d = drawn[lk];
+            const ext = /^https?:/.test(ch.href) ? ' target="_blank" rel="noopener"' : '';
+            html += `<a href="${escAll(ch.href)}"${ext}${d != null ? ` class="drawn" style="animation-delay:${Math.round(d - T)}ms"` : ''}>`;
+            link = lk;
+          }
+        }
+        const cls = i >= lo && i < hi ? 'sel' : ch.bad != null ? 'bad' : '';
+        const key = cls && `${cls}${cls === 'bad' ? ch.bad : ''}`;
+        if (key !== span) {
+          closeSpan();
+          if (cls) { html += `<span class="${cls}"${cls === 'bad' ? ` style="animation-delay:${Math.round(ch.bad - T)}ms"` : ''}>`; span = key; }
+        }
+        const age = T - ch.t;
+        html += age < FRESH ? `<span class="n" style="animation-delay:${-Math.round(age)}ms">${esc(ch.c)}</span>` : esc(ch.c);
+      }
+      closePara();
+      doc.innerHTML = html;
+
+      const text = buf.map((x) => x.c).join('');
+      const first = text.split('\n')[0].trim();
+      const name = first ? `${first}.txt` : 'Untitled';
+      if (fileEl.textContent !== name) {
+        fileEl.textContent = name;
+        fileEl.animate?.([{ opacity: .25 }, { opacity: 1 }], { duration: 260 });
+      }
+      document.title = done ? 'Henry Turcotte' : `${first ? '• ' : ''}${name}`;
+      const words = (text.match(/\S+/g) || []).length;
+      countEl.textContent = `${words} word${words === 1 ? '' : 's'}`;
+      follow();
+    }
+
+    let reading = false;   // true once the visitor scrolls on their own
+    const stopFollowing = () => { reading = true; };
+    addEventListener('wheel', stopFollowing, { passive: true });
+    addEventListener('touchmove', stopFollowing, { passive: true });
+    function follow() {
+      if (done || reading) return;
+      const c = doc.querySelector('.caret');
+      if (!c) return;
+      const r = c.getBoundingClientRect();
+      const room = Math.min(160, innerHeight * 0.22);
+      if (r.bottom > innerHeight - room) scrollBy({ top: r.bottom - (innerHeight - room) + 40, behavior: 'smooth' });
+    }
+
+    function setStatus(next) {
+      if (next !== kind) {
+        kind = next;
+        bar.classList.toggle('typing', kind === 'typing');
+        bar.classList.toggle('saved', kind === 'saved');
+        statusEl.innerHTML =
+          kind === 'typing' ? 'Editing' :
+          kind === 'thinking' ? 'Thinking<span class="dots"></span>' :
+          kind === 'saving' ? 'Saving<span class="dots"></span>' :
+          kind === 'saved' ? 'Saved<svg class="tick" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5.5l3.2 3L11 1" pathLength="1"/></svg>' :
+          'New document';
+      }
+      document.body.classList.toggle('idle', kind !== 'typing');
+    }
+
+    // Human-ish rhythm: quick inside words, slower at spaces, longer at punctuation.
+    // The writer settles into a flow, so the later paragraphs come faster.
+    function delayFor(c, prev) {
+      let d = 14 + Math.random() * 26;
+      if (c === ' ') d += 18 + Math.random() * 30;
+      if (/[,;—]/.test(prev)) d += 70 + Math.random() * 70;
+      if (/[.!?]/.test(prev)) d += 140 + Math.random() * 140;
+      if (Math.random() < 0.03) d += 100 + Math.random() * 140; // a little hesitation
+      const flow = Math.max(0.42, 1 - (step / S.length) * 0.85);
+      return d * flow;
+    }
+
+    function run() {
+      if (done) return;
+      const op = S[step];
+      if (!op) return wrapUp();
+      const next = () => { step++; k = 0; };
+      let wait = 0;
+      switch (op.op) {
+        case 'type': {
+          const c = op.s[k++];
+          insert(c, op.href, op.lk);
+          setStatus('typing');
+          if (k >= op.s.length) { if (op.href && !op.open) drawn[op.lk] = now(); next(); }
+          const nx = S[step];
+          wait = delayFor(nx && nx.op === 'type' ? nx.s[k] : ' ', c);
+          break;
+        }
+        case 'back': backspace(); setStatus('typing'); if (++k >= op.n) next(); wait = 30 + Math.random() * 24; break;
+        case 'move': moveBy(Math.sign(op.n)); if (++k >= Math.abs(op.n)) next(); wait = 24; break;
+        case 'sel': extend(op.steps[k]); setStatus('typing'); if (++k >= op.steps.length) next(); wait = 150 + Math.random() * 70; break;
+        case 'del': backspace(); setStatus('typing'); next(); wait = 220; break;
+        case 'suggest':
+          if (k === 0) { ghost = op.s; k = 1; wait = op.ms; document.body.classList.add('idle'); }
+          else { ghost = null; for (const c of op.s) insert(c, op.href, op.lk); drawn[op.lk] = now(); setStatus('typing'); next(); wait = 240; }
+          break;
+        case 'flag': { const T = now(); for (let i = Math.max(0, cur - op.n); i < cur; i++) buf[i].bad = T; next(); break; }
+        case 'ok': for (const ch of buf) delete ch.bad; next(); break;
+        case 'pause': setStatus(op.ms >= 600 ? 'thinking' : 'typing'); document.body.classList.add('idle'); next(); wait = op.ms; break;
+      }
+      render();
+      timer = setTimeout(run, wait);
+    }
+
+    // Apply what's left of an op in one go (for skipping).
+    function complete(op, from) {
+      switch (op.op) {
+        case 'type': for (const c of op.s.slice(from)) insert(c, op.href, op.lk); if (op.href && !op.open && drawn[op.lk] == null) drawn[op.lk] = now(); break;
+        case 'back': for (let i = from; i < op.n; i++) backspace(); break;
+        case 'move': for (let i = from; i < Math.abs(op.n); i++) moveBy(Math.sign(op.n)); break;
+        case 'sel': for (let i = from; i < op.steps.length; i++) extend(op.steps[i]); break;
+        case 'del': backspace(); break;
+        case 'suggest': for (const c of op.s) insert(c, op.href, op.lk); if (drawn[op.lk] == null) drawn[op.lk] = now(); break;
+      }
+    }
+
+    function settle() {
+      done = true;
+      ghost = null; selection = null; cur = buf.length;
+      for (const ch of buf) delete ch.bad;
+      document.body.classList.add('done');
+      render();
+    }
+
+    function wrapUp() {
+      settle();
+      window.stat?.('ui/watched-to-end', 'Watched the page type itself to the end');
+      setStatus('saving');
+      skipBtn.hidden = true;
+      timer = setTimeout(() => { setStatus('saved'); replayBtn.hidden = false; }, 750);
+    }
+
+    function finish() {
+      clearTimeout(timer);
+      if (S[step]) { complete(S[step], k); step++; }
+      for (; step < S.length; step++) complete(S[step], 0);
+      settle();
+      setStatus('saved');
+      skipBtn.hidden = true;
+      replayBtn.hidden = false;
+    }
+
+    function start() {
+      clearTimeout(timer);
+      buf = []; cur = 0; step = 0; k = 0; done = false;
+      selection = null; ghost = null; drawn = {};
+      document.body.classList.remove('done');
+      replayBtn.hidden = true;
+      skipBtn.hidden = false;
+      reading = false;
+      if (scrollY > 0) scrollTo({ top: 0, behavior: 'smooth' });
+      setStatus('new');
+      render();
+      timer = setTimeout(run, 300);
+    }
+
+    const skip = (e) => {
+      if (done) return;
+      if (e && e.target && e.target.closest && e.target.closest('a, button')) return;
+      window.stat?.('ui/skip', 'Skipped the typing');
+      finish();
+    };
+    document.getElementById('page').addEventListener('click', skip);
+    addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Tab') skip(e); });
+    replayBtn.addEventListener('click', (e) => { e.stopPropagation(); window.stat?.('ui/replay', 'Replayed the typing'); start(); });
+    skipBtn.addEventListener('click', (e) => { e.stopPropagation(); window.stat?.('ui/skip', 'Skipped the typing'); finish(); });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    else start();
+  })();
+  </script>
+  <script src="assets/js/stats.js" defer></script>
+</body>
+</html>
