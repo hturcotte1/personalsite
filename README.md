@@ -122,11 +122,18 @@ deploy a new version (Deploy → Manage deployments → edit → New version) so
   Only the network's name and the place are sent, never the address itself. The rules
   for what kind of network it is are in `stats.js` (`KINDS`), so they can change without
   touching the Apps Script.
-- **Not people.** A visit with no tapping, typing or mouse movement is only emailed about
-  if it stays at least 10 seconds on an ordinary network. Scanners and scrapers on
-  data-center and proxy networks, which a new domain attracts plenty of, and anything gone
-  within seconds are still counted in GoatCounter but not emailed about. Personal-link
-  visits are always emailed about.
+- **Not people.** A new domain attracts plenty of automated visits from servers. They're
+  still counted in GoatCounter, but they aren't emailed about:
+  - A visit from a computer that never moves the mouse, scrolls, clicks or types is a script.
+  - A phone or tablet can be read without touching it. A quiet one is emailed about only
+    if it stays at least 15 seconds on an ordinary network, with its clock set to the time
+    zone of where its network is. Servers usually run on UTC while their network says New
+    Jersey or Madrid. Phone networks are allowed to be a few states off.
+  - Data-center and proxy networks are left out unless the visitor does something. Even
+    then they're left out if the browser's clock is on UTC.
+
+  If a visitor switches away before doing anything, then comes back and does something,
+  the email goes out when they leave. Personal-link visits are always emailed about.
 - A visit is one browser on the site. More pages within 30 minutes of each other don't
   send more emails.
 - **Telling visitors apart.** Each browser gets a random nickname on its first visit, such

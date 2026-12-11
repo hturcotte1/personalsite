@@ -24,10 +24,13 @@
  *     so visitors there show up under the organization's name; others show up as their
  *     internet provider and city. Only the network's name and the place are sent, not the
  *     address.
- *   - Not people: a visit that never scrolls, taps, types or moves the mouse is only emailed
- *     about if it stays 10 seconds or more and comes from an ordinary network. Scanners and
- *     scrapers on data-center and proxy networks, and anything gone within seconds, are
- *     still counted in GoatCounter but not emailed about.
+ *   - Not people: automated visits from servers are counted in GoatCounter but not emailed
+ *     about. Any visit from a computer moves the mouse, scrolls, clicks or types, so one
+ *     that never does is a script. A phone or tablet can be read without touching it, so a
+ *     quiet one still counts if it stays 15 seconds or more, on an ordinary network, with
+ *     the clock set to the time zone of where it is. Servers' clocks are usually on UTC,
+ *     while their network says they're in New Jersey or Madrid. Data-center and proxy
+ *     networks are left out too, unless the visitor does something.
  *   - Telling visits apart: each browser keeps a small record in its own storage
  *     (localStorage "visitor"): a random nickname such as "amber-fox", when it first came,
  *     how many visits it has made, and the name from a personal link it opened, if any.
@@ -105,8 +108,8 @@
 
   // The visitor's network, from their own browser's lookup of its internet address.
   const LOOKUPS = [
-    ['https://ipwho.is/', (j) => j.success !== false && { org: j.connection?.org, isp: j.connection?.isp, domain: j.connection?.domain, city: j.city, region: j.region, country: j.country }],
-    ['https://ipinfo.io/json', (j) => ({ org: String(j.org || '').replace(/^AS\d+\s+/, ''), hostname: j.hostname, city: j.city, region: j.region, country: j.country })],
+    ['https://ipwho.is/', (j) => j.success !== false && { org: j.connection?.org, isp: j.connection?.isp, domain: j.connection?.domain, city: j.city, region: j.region, country: j.country, timezone: j.timezone?.id }],
+    ['https://ipinfo.io/json', (j) => ({ org: String(j.org || '').replace(/^AS\d+\s+/, ''), hostname: j.hostname, city: j.city, region: j.region, country: j.country, timezone: j.timezone })],
   ];
   const lookUpNetwork = async () => {
     for (const [url, read] of LOOKUPS) {
@@ -126,7 +129,9 @@
   const HOME = /comcast|xfinity|charter comm|spectrum|cox comm|at&t|att services|verizon|centurylink|frontier comm|optimum|altice|cablevision|mediacom|windstream|sparklight|cable one|wideopenwest|\bwow!|\brcn\b|astound|google fiber|starlink|space exploration|hughes network|viasat|ziply|consolidated comm|tds telecom|brightspeed|metronet|sonic telecom|rogers comm|bell canada|shaw comm|telus|videotron|british telecom|virgin media|sky uk|vodafone|orange s\.?a|deutsche telekom|telefonica|\bkpn\b|swisscom|reliance jio|bharti|airtel|optus|telstra|allo comm|wave broadband|grande comm|midco|armstrong cable|breezeline|atlantic broadband|hotwire comm|broadband|telecom|internet service/;
   const MOBILE = /t-mobile|cellco|verizon wireless|at&t mobility|at&t wireless|sprint|us cellular|cricket|boost mobile|mint mobile|metro by t/;
   const BIG_TECH = /\b(google|microsoft|amazon|apple|meta platforms|facebook|oracle|ibm|alibaba|tencent|huawei)\b/;
-  const HOSTING = /code200|oxylabs|bright ?data|luminati|smartproxy|decodo|iproyal|netnut|soax|webshare|rayobyte|proxy|hosting|\bhost(ed)?\b|\bservers?\b|data ?cent(er|re)|colocation|\bcolo\b|\bvps\b|dedicated|\bcloud|\bcdn\b|m247|datacamp|\bovh|hetzner|digitalocean|linode|akamai|vultr|choopa|constant company|leaseweb|contabo|scaleway|hostinger|ionos|godaddy|hivelocity|quadranet|colocrossing|psychz|sharktech|datapacket|cdn77|zenlayer|g-?core|selectel|timeweb|aeza|stark industries|ipxo|clouvider|packethub|\bgtt\b|cogent|zayo|hurricane electric|ntt america|ntt communications|arelion|telia carrier|tata communications|pccw|level 3|lightower|cloudflare|fastly|softlayer|rackspace|equinix|tierpoint|flexential|cyxtera|incapsula|imperva|sucuri|kamatera|netcup|hostwinds|dreamhost|bluehost|liquid web|upcloud|exoscale/;
+  const HOSTING = /code200|oxylabs|bright ?data|luminati|smartproxy|decodo|iproyal|netnut|soax|webshare|rayobyte|proxy|hosting|\bhost(ed)?\b|\bservers?\b|data ?cent(er|re)|colocation|\bcolo\b|\bvps\b|dedicated|\bcloud|\bcdn\b|m247|datacamp|\bovh|hetzner|digitalocean|linode|akamai|vultr|choopa|constant company|leaseweb|contabo|scaleway|hostinger|ionos|godaddy|hivelocity|quadranet|colocrossing|psychz|sharktech|datapacket|cdn77|zenlayer|g-?core|selectel|timeweb|aeza|stark industries|ipxo|clouvider|packethub|\bgtt\b|cogent|zayo|hurricane electric|ntt america|ntt communications|arelion|telia carrier|tata communications|pccw|level 3|lightower|cloudflare|fastly|softlayer|rackspace|equinix|tierpoint|flexential|cyxtera|incapsula|imperva|sucuri|kamatera|netcup|hostwinds|dreamhost|bluehost|liquid web|upcloud|exoscale|hostroyale|oculus networks|oculus-technology|cleardocks|hostpapa|hostkey|alexhost|worldstream|serverius|frantech|ponynet|buyvm|ip volume|censys|shodan|shadowserver|driftnet|internet measurement|onyphe|binaryedge/;
+  // Server names in reverse DNS (ipinfo.io's "hostname").
+  const SERVER_NAME = /amazonaws\.com|googleusercontent\.com|cloudapp\.(net|azure\.com)|linodeusercontent|vultrusercontent|your-server\.de|\.ovh\.|contabo|digitalocean|leaseweb|m247|datacamp|hostroyale|\bvps\b|\bserver\b|dedicated/;
   const KINDS = [
     ['relay', (n) => /icloud|private relay/.test(n.all), 'Apple’s iCloud Private Relay, which hides their real network. The place is roughly right'],
     ['gateway', (n) => /zscaler|netskope|palo alto|prisma access|forcepoint|iboss|menlo security|cisco umbrella|opendns|cato networks/.test(n.all), 'a corporate security gateway, so most likely a work computer at a larger company. The gateway hides which one'],
@@ -135,12 +140,12 @@
     ['mobile', (n) => MOBILE.test(n.name), 'a phone on mobile data'],
     ['home', (n) => HOME.test(n.name), 'a home or public internet connection (their internet provider)'],
     ['bigtech', (n) => BIG_TECH.test(n.name), 'a big tech company’s network: someone who works there, or something running on its cloud'],
-    ['hosting', (n) => HOSTING.test(n.name), 'a data center or proxy network, so probably someone on a VPN'],
+    ['hosting', (n) => HOSTING.test(`${n.name} ${n.domain}`) || SERVER_NAME.test(n.hostname), 'a data center or proxy network, so probably someone on a VPN'],
   ];
   const classify = (net) => {
     const name = String(net.org || net.isp || '').toLowerCase();
     if (!name && !net.city) return { kind: 'unknown', note: 'the lookup was blocked, usually by an ad blocker or a privacy setting' };
-    const n = { name, domain: String(net.domain || '').toLowerCase(), all: [name, net.isp, net.domain, net.hostname].join(' ').toLowerCase() };
+    const n = { name, domain: String(net.domain || '').toLowerCase(), hostname: String(net.hostname || '').toLowerCase(), all: [name, net.isp, net.domain, net.hostname].join(' ').toLowerCase() };
     const hit = KINDS.find(([, test]) => test(n));
     return hit ? { kind: hit[0], note: hit[2] } : { kind: 'org', note: 'an organization’s own network, so they’re probably there' };
   };
@@ -148,6 +153,28 @@
   const ADJECTIVES = 'amber azure brisk calm cedar clever coral crisp dusty eager fern gentle golden hazel ivory jade keen lively lunar maple mellow misty noble olive quiet rapid rosy rusty sage silver snowy solar steady sunny swift tawny teal tidy velvet vivid warm witty zesty bright frosty plum stormy honey'.split(' ');
   const ANIMALS = 'badger bison crane deer dove eagle falcon ferret finch fox gecko heron ibis jay koala lark lemur lion lynx marten moose newt otter owl panda puffin quail raven robin seal sloth stork swan tapir tiger toad trout vole walrus wolf wren yak zebra hare crab bee orca'.split(' ');
   const pick = (list) => list[crypto.getRandomValues(new Uint32Array(1))[0] % list.length];
+
+  // A time zone's offset from UTC right now, in minutes (null if it isn't a real zone).
+  const offsetOf = (zone) => {
+    try {
+      const now = new Date();
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+        .formatToParts(now).map(({ type, value }) => [type, Number(value)]));
+      return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - now.getTime()) / 60000);
+    } catch { return null; }
+  };
+  // Does the browser's clock look like a server's? Servers mostly run on UTC; a person's
+  // phone or laptop is set to where they are, which should match where their network is.
+  const clockOf = (net, kind) => {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/^(utc|gmt|etc\/|universal|zulu)/i.test(tz)) return 'utc';
+    const there = net.timezone && offsetOf(net.timezone);
+    // Phone networks and Private Relay often place people a few states away; allow that.
+    if (typeof there === 'number' && kind !== 'mobile' && kind !== 'relay' && Math.abs(there + new Date().getTimezoneOffset()) >= 120) return 'elsewhere';
+    return 'ok';
+  };
+  // Phones and tablets: the main pointer is a finger.
+  const touch = () => matchMedia('(pointer: coarse)').matches;
 
   const emailVisit = () => {
     if (!EMAIL_HOOK || leftOut()) return;
@@ -178,13 +205,18 @@
     let done = false;
     const finish = (reading) => {
       if (done) return;
-      done = true;
-      clearInterval(watch);
       const seconds = Math.round(visibleMs() / 1000);
       const { kind, note } = classify(net);
-      const named = who || me.name;
-      // Looks automated, or they never really looked: no email (GoatCounter still counts it).
-      if (!named && !activity.acted && (seconds < 10 || kind === 'hosting' || kind === 'bigtech')) return;
+      // Looks automated, or they haven't really looked yet: no email for now (GoatCounter
+      // still counts it). If they come back to the tab and do something, the next check counts.
+      if (!who && !me.name) {
+        const time = clockOf(net, kind);
+        const servers = kind === 'hosting' || kind === 'bigtech';
+        if (!activity.acted && (!touch() || seconds < 15 || servers || time !== 'ok')) return;
+        if (activity.acted && servers && time === 'utc') return;
+      }
+      done = true;
+      clearInterval(watch);
       const body = JSON.stringify({
         site: 'henryturcotte',
         v: 4,
